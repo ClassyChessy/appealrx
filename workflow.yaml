@@ -1,0 +1,539 @@
+# =====================================================================
+# workflow.yaml: the AppealPath flowchart
+#
+# The site AND its flowchart page (index.html#flowchart) are both drawn
+# from this file. Change a box here and both change.
+#
+# WHAT IS IN HERE
+#   start         the first question of the path finder
+#   path_finder   the questions, and the result page they lead to
+#   coverages     one block per kind of coverage, with its appeal steps in order
+#                 (step 1, if denied -> step 2, ...)
+#   reasons       denial reasons: the argument and the letter line for each
+#   pages         short info pages that search can open
+#   letter        the appeal letter, written out the way it prints
+#
+# BUTTONS: the actions the site knows how to do. Put them in a  buttons:  list.
+#   - write_letter: internal appeal   (on a step) letter builder for this step,
+#                                     filled in with everything already answered
+#   - write_letter                    (anywhere else) same, for the step marked here: true
+#   - find_path                       path finder, keeping any answers so far
+#   - find_path: {coverage: aca}      path finder starting with these answers
+#   - go: urgent                      opens the page or coverage guide with that id
+#   - link: https://example.org       opens an outside page (needs a label)
+#     label: Example form
+#   Any button can take  label: ...  on the next line to change its wording.
+#
+# CONDITIONS: answers are coverage, reason, urgent ("yes" or "no"), plus
+# anything a question you add sets.
+#   only_if: {urgent: "yes"}           only when that answer was given
+#   only_if: {coverage: [aca, erisa]}  either answer counts
+#   only_if works on choices, steps, callouts and same_time_as.
+#
+# EDITING TIPS
+#   - Indent with spaces, two per level. Never tabs.
+#   - Text that contains a colon followed by a space, or starts with a
+#     symbol such as * or {, must be in "double quotes".
+#   - Ids (the word before a colon that opens a block, like aca_internal)
+#     must be unique: letters, numbers, _ or -.
+#   - editor_note: is for you. The site never shows it. Boxes whose note
+#     says VERIFY are colored on the flowchart page.
+#   - The flowchart page lists any mistake with its line number.
+# =====================================================================
+
+start: q_coverage
+
+# ---------------------------------------------------------------------
+# PATH FINDER
+# A question's  next:  is where every choice goes, unless the choice has
+# its own  next:.  A choice's  set:  is the answer it records.
+# For coverage and reason choices, the label comes from that coverage or
+# reason unless you give the choice its own  label:.
+# ---------------------------------------------------------------------
+path_finder:
+
+  q_coverage:
+    type: question
+    ask: Who covers this medicine?
+    hint: "Not sure? Check your insurance card and the top of your denial letter. Job-based plans: HR can tell you if the plan is self-funded."
+    next: q_reason
+    choices:
+      - set: {coverage: aca}
+      - set: {coverage: erisa}
+      - set: {coverage: partd}
+      - set: {coverage: mab}
+      - set: {coverage: origb}
+      - set: {coverage: medicaid}
+
+  q_reason:
+    type: question
+    ask: What did the denial say?
+    next: q_urgent
+    choices:
+      - set: {reason: formulary}
+      - set: {reason: step}
+      - set: {reason: pa}
+      - set: {reason: qty}
+      - set: {reason: offlabel}
+      - set: {reason: missing}
+
+  q_urgent:
+    type: question
+    ask: Could waiting a few weeks seriously harm your health?
+    next: your_path
+    choices:
+      - label: Yes, it is urgent
+        detail: Running out, worsening, or already on the drug
+        answered: Yes, it is urgent   # shown after it is picked
+        set: {urgent: "yes"}
+      - label: "No"
+        detail: Standard timing is fine
+        answered: No, standard timing is fine
+        set: {urgent: "no"}
+
+  your_path:
+    type: result     # shows the steps for the chosen coverage, a deadline calculator,
+                     # the argument for the chosen reason, and what to gather
+    title: "Your path: {coverage_short}, {reason_label}"
+    callouts:        # boxes shown at the top when their only_if matches
+      - only_if: {urgent: "yes"}
+        text: "**Ask for an expedited decision at every step.** Call the number on your denial letter today, say the word \"expedited,\" and ask your prescriber to state that waiting could seriously harm your health. Most fast decisions come within 24 to 72 hours."
+    gather:          # plus the forms of the chosen coverage
+      - Denial letter (keep the envelope date)
+      - Insurance card, front and back
+      - Letter of medical necessity from your prescriber
+      - Recent office notes and test results
+      - List of drugs you tried, with dates and what happened
+      - Plan criteria for this drug (ask the plan)
+      - "Proof you sent it: fax confirmation or receipt"
+    buttons:
+      - write_letter:
+        label: Write my letter with this
+
+# ---------------------------------------------------------------------
+# COVERAGES
+# Steps run in the order listed: if step 1 is denied, go to step 2.
+#   here: true            "You are probably here" (most readers arrive at this step)
+#   days: / months:       the filing deadline the calculator uses (leave out if none)
+#   same_time_as:         steps that can be filed at the same time as this one
+# ---------------------------------------------------------------------
+coverages:
+
+  aca:
+    name: Job-based or Marketplace plan
+    short: Private plan
+    about: Insurance bought from an insurance company, by you or your employer.
+    search_words: aca marketplace obamacare employer job commercial private insurance external review internal appeal formulary exception
+    strong_search_words: marketplace aca obamacare job employer   # a search with one of these is about this coverage
+    steps:
+      aca_exception:
+        title: Formulary or step-therapy exception
+        who: Your plan
+        file_within: Any time
+        decision: 72 hours, or 24 hours if urgent
+        editor_note: 45 CFR 156.122(c) covers individual and small-group plans. VERIFY for large-group and self-funded plans.
+      aca_internal:
+        title: Internal appeal
+        here: true
+        who: Your plan
+        file_within: 180 days
+        days: 180
+        decision: 30 days before you get the drug; 72 hours if urgent
+        buttons:
+          - write_letter: internal appeal
+        same_time_as:
+          - step: aca_external
+            only_if: {urgent: "yes"}
+      aca_external:
+        title: External review
+        who: Independent reviewer
+        file_within: 4 months
+        months: 4
+        decision: 45 days; 72 hours if urgent. Binding on the plan.
+    good_to_know:
+      - Urgent? You can ask for external review at the same time as the internal appeal.
+      - Ask the plan for a free copy of your claim file and the criteria it used.
+    forms:
+      - The appeal form on your plan website
+      - External review request (your state or HealthCare.gov)
+    sources:
+      - title: "HealthCare.gov: internal appeals"
+        url: https://www.healthcare.gov/appeal-insurance-company-decision/internal-appeals
+      - title: "HealthCare.gov: external review"
+        url: https://www.healthcare.gov/appeal-insurance-company-decision/external-review/
+      - title: 45 CFR 156.122 (drug exceptions)
+        url: https://www.law.cornell.edu/cfr/text/45/156.122
+
+  erisa:
+    name: Self-funded employer plan
+    short: Employer (ERISA)
+    about: Your employer pays claims itself; an insurer may only run the paperwork.
+    search_words: erisa self funded self-insured employer department of labor dol lawsuit claim file
+    strong_search_words: erisa self-funded self   # a search with one of these is about this coverage
+    steps:
+      erisa_exception:
+        title: Prior authorization or exception
+        who: Your plan
+        file_within: Per plan rules
+        decision: Per plan rules
+      erisa_internal:
+        title: Internal appeal
+        here: true
+        who: Your plan
+        file_within: At least 180 days
+        days: 180
+        decision: 30 days before you get the drug
+        buttons:
+          - write_letter: internal appeal
+      erisa_external:
+        title: External review
+        who: Federal independent reviewer
+        file_within: 4 months
+        months: 4
+        decision: 45 days; 72 hours if urgent
+      erisa_lawsuit:
+        title: Lawsuit under ERISA
+        who: Federal court
+        file_within: Check plan documents
+        decision: Court schedule
+        editor_note: Deadline depends on plan documents and state law.
+    good_to_know:
+      - State insurance departments usually cannot help with self-funded plans. The U.S. Department of Labor oversees them.
+      - You can get free copies of every document relevant to your claim. Ask in writing.
+    forms:
+      - Summary Plan Description (from HR)
+      - Plan appeal form
+    sources:
+      - title: "DOL: filing a claim for health benefits"
+        url: https://dol.gov/agencies/ebsa/about-ebsa/our-activities/resource-center/publications/filing-a-claim-for-your-health-benefits
+
+  partd:
+    name: Medicare Part D drug plan
+    short: Medicare Part D
+    about: Pharmacy drugs for people with Medicare, through a drug plan or a Medicare Advantage plan.
+    search_words: medicare part d partd drug plan pdp mapd coverage determination exception tiering formulary redetermination ire c2c reconsideration alj
+    strong_search_words: partd pdp redetermination   # a search with one of these is about this coverage
+    steps:
+      partd_exception:
+        title: Coverage determination or exception
+        who: Your drug plan
+        file_within: Any time
+        decision: 72 hours, or 24 hours if urgent (after the prescriber statement arrives)
+      partd_redetermination:
+        title: Redetermination
+        here: true
+        who: Your drug plan
+        file_within: 65 days
+        days: 65
+        decision: 7 days; 72 hours if urgent
+        buttons:
+          - write_letter: redetermination
+        editor_note: CMS 2026 flowchart says 65 days; some Medicare.gov pages still say 60. VERIFY at launch.
+      partd_reconsideration:
+        title: Reconsideration
+        who: Independent Review Entity (C2C)
+        file_within: 65 days
+        days: 65
+        decision: 7 days; 72 hours if urgent
+        editor_note: CMS IRE page says 65 days. VERIFY at launch.
+      partd_hearing:
+        title: Hearing with a judge
+        who: Office of Medicare Hearings and Appeals
+        file_within: 60 days; $200 or more at stake
+        days: 60
+        decision: 90 days; 10 days if urgent
+        editor_note: $200 is the 2026 amount; update every January.
+      partd_council:
+        title: Appeals Council review
+        who: Medicare Appeals Council
+        file_within: 60 days
+        days: 60
+        decision: 10 days if urgent
+      partd_court:
+        title: Federal court
+        who: U.S. District Court
+        file_within: 60 days; $1,960 or more at stake
+        days: 60
+        decision: Court schedule
+        editor_note: $1,960 is the 2026 amount; update every January.
+    good_to_know:
+      - Exceptions need a supporting statement from the prescriber. The clock starts when the plan receives it.
+      - Urgent requests can be made by phone.
+      - If the plan misses its deadline, it must send your case to the independent reviewer.
+    forms:
+      - CMS model Coverage Determination Request form
+      - Form CMS-1696 if someone files for you
+    sources:
+      - title: "CMS: coverage determinations"
+        url: https://www.cms.gov/medicare/appeals-grievances/prescription-drug/coverage-determinations
+      - title: "CMS: independent review (reconsideration)"
+        url: https://www.cms.gov/medicare/appeals-grievances/prescription-drug/reconsiderations
+      - title: "CMS: 2026 dollar thresholds"
+        url: https://www.cms.gov/Medicare/Appeals-and-Grievances/MedPrescriptDrugApplGriev/FederalCourtReview
+
+  mab:
+    name: Medicare Advantage, drug given in a clinic
+    short: Medicare Advantage, Part B drug
+    about: Infusions, injections and other drugs your clinic gives you, under a Medicare Advantage plan.
+    search_words: medicare advantage part c part b partb drug infusion injection clinic step therapy organization determination reconsideration
+    strong_search_words: advantage partb clinic infusion injection   # a search with one of these is about this coverage
+    steps:
+      mab_determination:
+        title: Organization determination (prior authorization)
+        who: Your plan
+        file_within: Any time
+        decision: 72 hours; 24 hours if urgent
+      mab_reconsideration:
+        title: Plan reconsideration
+        here: true
+        who: Your plan
+        file_within: 65 days
+        days: 65
+        decision: 7 days; 72 hours if urgent
+        buttons:
+          - write_letter: reconsideration
+      mab_ire:
+        title: Independent review
+        who: Independent Review Entity
+        file_within: Automatic if the plan says no
+        decision: 7 days; 72 hours if urgent
+      mab_hearing:
+        title: Hearing with a judge
+        who: Office of Medicare Hearings and Appeals
+        file_within: 60 days; $200 or more at stake
+        days: 60
+        decision: Varies
+        editor_note: VERIFY the ALJ decision time for Medicare Advantage Part B drug cases.
+    good_to_know:
+      - Plans may require step therapy for clinic drugs, but only for new starts, not if you already get the drug.
+    forms:
+      - Plan reconsideration form
+      - Form CMS-1696 if someone files for you
+    sources:
+      - title: CMS Part C appeals flowchart (2026)
+        url: https://www.hhs.gov/guidance/sites/default/files/hhs-guidance-documents/CMS/medicare-part-c-medicareadvantage-flowchart-042026v508.pdf
+
+  origb:
+    name: Original Medicare, drug given in a clinic
+    short: Original Medicare, Part B
+    about: A Part B claim for a clinic-given drug was denied after the fact.
+    search_words: original medicare part b partb fee for service claim msn medicare summary notice mac qic redetermination
+    strong_search_words: original partb msn   # a search with one of these is about this coverage
+    steps:
+      origb_redetermination:
+        title: Redetermination
+        here: true
+        who: Medicare claims contractor (MAC)
+        file_within: 120 days from the Medicare Summary Notice
+        days: 120
+        decision: 60 days
+        buttons:
+          - write_letter: redetermination
+      origb_reconsideration:
+        title: Reconsideration
+        who: Qualified Independent Contractor
+        file_within: 180 days
+        days: 180
+        decision: 60 days
+      origb_hearing:
+        title: Hearing with a judge
+        who: Office of Medicare Hearings and Appeals
+        file_within: 60 days; $200 or more at stake
+        days: 60
+        decision: 90 days
+    good_to_know:
+      - The Medicare Summary Notice itself can be used to request the first appeal.
+    forms:
+      - Medicare Summary Notice
+      - Redetermination request form
+    sources:
+      - title: "Medicare.gov: appeals in Original Medicare"
+        url: https://medicare.gov/filing-an-appeal-if-i-have-original-medicare
+
+  medicaid:
+    name: Medicaid or CHIP
+    short: Medicaid
+    about: State Medicaid, a Medicaid health plan, or CHIP.
+    search_words: medicaid chip managed care mco fair hearing state 72 hour emergency supply 24 hour prior authorization
+    strong_search_words: medicaid chip fair   # a search with one of these is about this coverage
+    steps:
+      medicaid_pa:
+        title: Prior authorization
+        who: Medicaid or your Medicaid plan
+        file_within: Any time
+        decision: 24 hours for outpatient drugs; a 72-hour emergency supply must be allowed
+      medicaid_appeal:
+        title: Plan appeal
+        here: true
+        who: Your Medicaid plan
+        file_within: 60 days
+        days: 60
+        decision: 30 days; 72 hours if urgent
+        buttons:
+          - write_letter: appeal
+        editor_note: 42 CFR 438.408. VERIFY.
+      medicaid_fair_hearing:
+        title: State fair hearing
+        who: Your state
+        file_within: 90 to 120 days (state sets it)
+        days: 90
+        decision: Set by state
+        editor_note: States set 90 to 120 days; the calculator uses 90, the shortest. Add state values later.
+    good_to_know:
+      - If your plan misses its own deadline, you can go straight to a fair hearing.
+      - Already getting the drug? Filing quickly (often within 10 days) can keep it coming during the appeal.
+    forms:
+      - Plan appeal form
+      - State fair hearing request
+    sources:
+      - title: 42 CFR 438 Subpart F
+        url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-438/subpart-F/section-438.408
+
+# ---------------------------------------------------------------------
+# REASONS
+#   argument      shown on the result page under "Your strongest argument"
+#   letter_line   point 1 of the letter, until the reader writes their own
+# ---------------------------------------------------------------------
+reasons:
+
+  formulary:
+    label: Not on the drug list (formulary)
+    argument: Covered drugs were tried, failed, or are unsafe for you.
+    letter_line: Each covered alternative was tried or is unsafe for me, as my prescriber explains in the enclosed letter.
+    search_words: formulary non-formulary not covered drug list tier tiering exception
+
+  step:
+    label: Step therapy (try another drug first)
+    argument: You already tried the first-step drug, it is unsafe for you, or you are stable on this one.
+    letter_line: I already took the required first-step drug from [dates]. It was stopped because [result].
+    search_words: step therapy fail first try first stable
+
+  pa:
+    label: Prior authorization denied
+    argument: You meet each item in the plan’s own criteria for this drug.
+    letter_line: I meet every requirement in your policy for this drug, as the enclosed records show.
+    search_words: prior authorization pa preauthorization not medically necessary criteria
+
+  qty:
+    label: Quantity limit
+    argument: Your dose follows the label or your clinical need.
+    letter_line: My prescribed dose follows the FDA label for my condition. A smaller quantity would underdose me.
+    search_words: quantity limit dose too many
+
+  offlabel:
+    label: Off-label use
+    argument: Drug compendia or published studies support this use.
+    letter_line: This use is supported by [compendium or study], enclosed.
+    search_words: off label offlabel compendia not fda approved
+
+  missing:
+    label: Missing information
+    argument: Send exactly the item the notice says is missing.
+    letter_line: Enclosed is the [item] your notice said was missing.
+    search_words: missing information incomplete paperwork
+
+# ---------------------------------------------------------------------
+# PAGES: short info pages. Search finds them; buttons and go: can open them.
+#   search_tab    which search tab lists it: guide, form or deadline
+# ---------------------------------------------------------------------
+pages:
+
+  urgent:
+    title: Ask for an urgent (expedited) decision
+    text: Every program has a fast track, usually 24 to 72 hours, when waiting could seriously harm your health. A note from your prescriber makes it much stronger.
+    search_tab: guide
+    search_words: urgent expedited fast exigent emergency
+    buttons:
+      - find_path
+      - write_letter
+
+  docs:
+    title: Document checklist for a drug appeal
+    text: Denial letter, insurance card, prescriber letter, office notes, list of drugs tried with dates, and proof you sent it.
+    search_tab: form
+    search_words: documents papers checklist what do i need records
+    buttons:
+      - find_path
+      - write_letter
+
+  send:
+    title: "How to send an appeal: fax, portal, or mail"
+    text: Plans rarely accept email. Use the exact fax, portal, or address printed on your denial letter, and keep the confirmation.
+    search_tab: guide
+    search_words: send submit fax email portal mail certified how to file
+    buttons:
+      - find_path
+      - write_letter
+
+  rep:
+    title: Let someone file for you (Form CMS-1696)
+    text: For Medicare, an Appointment of Representative form lets a family member or advocate act for you. It is valid for one year once both sign.
+    search_tab: form
+    search_words: representative cms-1696 1696 family caregiver authorize
+    buttons:
+      - find_path
+      - write_letter
+
+  texas-step:
+    title: "Texas: step-therapy requests approved after 72 hours of silence"
+    text: For state-regulated Texas plans, a step-therapy exception request counts as granted if the plan does not deny it within 72 hours, or 24 hours when harm is likely.
+    search_tab: guide
+    search_words: texas tx step therapy 1369.0546 deemed granted state law
+    buttons:
+      - find_path
+      - write_letter
+    editor_note: Applies only to Texas state-regulated plans.
+
+  medicaid-supply:
+    title: "Medicaid: 24-hour answer and a 72-hour emergency supply"
+    text: Medicaid must answer an outpatient drug prior authorization within 24 hours and allow at least a 72-hour supply in an emergency.
+    search_tab: deadline
+    search_words: medicaid 72 hour emergency supply 24 hour
+    buttons:
+      - find_path
+      - write_letter
+
+# ---------------------------------------------------------------------
+# LETTER: written out the way it prints.
+#   {curly}         filled in by the letter builder: today, plan, send_to,
+#                   request, name, member_id, dob, denial_date, ref, drug,
+#                   drug_short, prescriber, reason_quote, point1,
+#                   why_urgent, signature_name, phone
+#   {request}       comes from the step's  write_letter:  wording
+#   {if urgent=yes} ... {end}       lines only for urgent letters
+#   {if coverage=aca,erisa} ... {end}  lines only for those coverages
+#   Conditions can test coverage, reason, urgent, step, or any answer.
+# ---------------------------------------------------------------------
+letter_editor_note: Model wording; review before launch.
+letter: |
+  {today}
+
+  {plan}, Appeals Department
+  {send_to}
+
+  RE: Request for {request}
+  Member: {name}    Member ID: {member_id}    Date of birth: {dob}
+  Denial date: {denial_date}    Reference number: {ref}
+  Medication: {drug}
+  Prescriber: {prescriber}
+
+  I am asking you to review and reverse your {denial_date} decision denying coverage of {drug_short}. Your notice gives the reason as: "{reason_quote}". I disagree for these reasons:
+
+  1. {point1}
+  2. My prescriber’s enclosed letter explains why I need this medicine and why the covered alternatives are not appropriate for me.
+  3. I meet your own criteria for this drug, as the enclosed records show.
+  {if urgent=yes}
+
+  Waiting the standard time could seriously harm my health because {why_urgent}. Please decide this as an expedited request.
+  {end}
+  {if coverage=aca,erisa}
+
+  Please also send me, free of charge, a copy of my claim file and the criteria used to make this decision.
+  {end}
+
+  Enclosures: denial letter; prescriber letter of medical necessity; office notes; pharmacy history.
+
+  Sincerely,
+
+  {signature_name}
+  {phone}

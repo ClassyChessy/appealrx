@@ -1,0 +1,209 @@
+# =====================================================================
+# site.yaml: the words around the workflow
+# Site name, settings, button labels and headings, home page searches,
+# sample letter details and the privacy page. The appeal rules, steps,
+# questions and letter are in workflow.yaml.
+#
+# Words in {curly braces} are filled in by the site; keep them when you
+# reword. **Double asterisks** make words bold where the site allows it.
+# Text that contains a colon followed by a space, or starts with a
+# symbol, must be in "double quotes".
+# =====================================================================
+
+settings:
+  site_title: AppealPath   # Browser tab title
+  brand_start: appeal   # Logo word, plain part
+  brand_end: path   # Logo word, colored part
+  last_reviewed: Dec 1, 2026   # Update whenever the rules in workflow.yaml are re-checked
+  sample_notice_days_ago: 9   # Sample notice date for the calculator and letter = today minus this many days
+  soon_days: 14   # The calculator turns red when this many days or fewer are left
+  stop_words: my the a an to for of is was i and or how do what in on it me   # Search ignores these words
+  deadline_search_words: deadline days how long   # Extra search words for every Deadlines result
+  playbook_search_words: letter appeal template   # Extra search words for every letter playbook result
+
+# Chips under the home page search box
+popular_searches:
+  - Not on formulary
+  - Step therapy exception
+  - Medicare Part D appeal
+  - Prior authorization denied
+  - Medicaid fair hearing
+  - External review
+
+# Sample details that pre-fill the letter builder. Dates as YYYY-MM-DD.
+# coverage, reason and urgent are only used until the reader answers the path finder.
+sample_letter:
+  coverage: partd   # A coverage id from workflow.yaml
+  reason: step   # A reason id from workflow.yaml
+  urgent: "no"   # yes or no
+  name: Maria Lopez
+  memberId: X12345678
+  dob: "1957-04-02"   # Dates as YYYY-MM-DD
+  plan: Sample Rx Plan
+  where: Fax 555-0142
+  ref: CD-2026-118204
+  drug: Exampleumab 40 mg, every 2 weeks
+  prescriber: Dr. A. Rivera, 555-0188
+  quote: Member has not tried a preferred drug
+  history: I took the preferred drug from March to August 2026. It was stopped because my symptoms got worse and I developed a rash.
+  whyUrgent: ""
+  phone: 555-0199
+
+# DRAFT: have a health-privacy lawyer review before launch.
+privacy_page:
+  - title: The short version
+    text: This site has no accounts, no advertising trackers and no analytics, and it does not save what you type. The path finder and the letter builder run entirely in your browser. Closing the tab erases your answers.
+  - title: What our hosting provider sees
+    text: Like every website, our hosting provider automatically records basic technical details of each visit, such as your IP address, browser type and the page requested, to keep the service secure. We do not use these records to identify you.
+  - title: What you type
+    text: Anything you type stays on your device unless you copy it somewhere yourself, for example into a fax or a plan portal.
+  - title: Not legal or medical advice
+    text: This site gives general information about insurance appeals. It is not legal or medical advice. Your plan documents and the denial letter you received govern your case.
+  - title: Changes to this page
+    text: If anything here changes, we will update this page and the date at the bottom of every page.
+
+# Every heading, button label and message, grouped by where it shows.
+text:
+  logo:
+    aria: AppealPath home
+  search:
+    placeholder: Describe your denial, e.g. step therapy Medicare Part D
+    aria: Search appeal guides
+    clear_aria: Clear search
+    guide_title: "{name}: appeal a drug denial"
+    guide_snippet: "{blurb} First appeal: {step}, file within {file}."
+    guide_snippet_nostep: "{blurb}"
+    deadline_title: "{short} deadlines"
+    deadline_item: "{step}: {file}"
+    playbook_title: "Letter playbook: {label}"
+    playbook_snippet: "{show} Model line: “{line}”"
+    crumb_guide: appealpath › guides › {short}
+    crumb_deadline: appealpath › deadlines › {short}
+    crumb_playbook: appealpath › letters › playbooks
+    crumb_topic: appealpath › guides › basics
+  nav:
+    find: Find my path
+    letter: Letter builder
+    guides: Guides
+  footer:
+    disclaimer: Prototype with sample content. Not legal or medical advice.
+    privacy_line: Nothing you type leaves this page.
+    reviewed: Rules last reviewed {date}
+    privacy_link: Privacy
+    flowchart_link: Flowchart
+  home:
+    tagline: Your medicine was denied. Here is exactly what to send, to whom, and by when.
+    find_button: Find my appeal path
+    letter_button: Write my letter
+    popular_aria: Popular searches
+  results:
+    tab_all: All
+    tab_guide: Guides
+    tab_form: Forms & letters
+    tab_deadline: Deadlines
+    count_one: About {n} result for **{q}**
+    count_many: About {n} results for **{q}**
+    answer_line: "to file a **{step}** with {who}. Decision: {decide}."
+    answer_link: See every step and deadline →
+    empty: No guide matches that yet.
+    empty_button: Answer 3 questions instead
+    panel_button: Get my personal path
+  finder:
+    title: Find your appeal path
+    lead: Three questions. Your answers stay on this page.
+    change: Change
+  path:
+    here: You are probably here
+    file_within: File within
+    decision: Decision
+    rules: "Rules:"
+    argument_title: Your strongest argument
+    gather_title: Gather these
+    same_time: You can also file **{step}** at the same time.
+    needs_answers: Answer the questions above to see your path.
+  calc:
+    title: Deadline calculator
+    step_label: I am filing
+    date_label: Date on the notice I am answering
+    file_by: File by
+    late: "{n} days ago. Ask about \"good cause\" for late filing."
+    left: "{n} days from today"
+    fine: Medicare counts from the date on the notice; private plans from when you received it. When unsure, use the earlier date.
+  letter:
+    title: Letter builder
+    privacy: Everything stays in this browser tab. Nothing is sent or saved; closing the tab erases it.
+    sample_note: Filled with sample details. Replace them with yours.
+    group_denial: Your coverage and denial
+    coverage: Coverage
+    reason: Denial reason
+    quote: Reason, copied exactly from your letter
+    denial_date: Date on the denial
+    ref: Reference number
+    urgent: This is urgent (ask for an expedited decision)
+    why: Why waiting could harm you
+    why_placeholder: I have 5 days of medicine left
+    group_argument: Your argument
+    history: What you tried before, with dates
+    group_header: Details for the header
+    name: Your name
+    dob: Date of birth
+    member_id: Member ID
+    phone: Your phone
+    plan: Plan name
+    send_to: Send to (from the letter)
+    drug: Medicine, strength, dose
+    prescriber: Prescriber
+    preview: Preview · fax-ready
+    preview_aria: Letter preview
+    copy: Copy letter
+    copied: Copied
+    copy_failed: Select the letter text and copy it
+    urgent_request: expedited {term}
+    step: This letter is for
+    default_request: review
+  blank:
+    date: "[date]"
+    plan: "[Plan name]"
+    send_to: "[Fax number or address from your denial letter]"
+    name: "[Full name]"
+    member_id: "[ID]"
+    dob: "[DOB]"
+    ref: "[number]"
+    drug: "[drug, strength, dose]"
+    drug_short: my medication
+    prescriber: "[name, phone, fax]"
+    why: "[reason]"
+    signature_name: "[Your name]"
+    phone: "[Phone]"
+  guides:
+    title: Guides by coverage
+    lead: Pick the coverage that paid, or was supposed to pay, for the medicine.
+  guide:
+    crumb_root: Guides
+    title: "{name}: appeal a drug denial"
+    th_step: Step
+    th_who: Who decides
+    th_file: File within
+    th_decision: Decision
+    notes_title: Good to know
+    forms_title: Forms
+    path_button: Get my personal path
+    letter_button: Write my letter
+    rules: "Rules:"
+    same_time: "At the same time: {step} ({when})"
+    only_if: Only when {when}
+  privacy:
+    title: Privacy
+    updated: Last updated {date}
+  editor:
+    warnings: "{file} has {n} problem(s). The flowchart page (link at the bottom) lists them with line numbers."
+    draft: You are trying unsaved edits from the flowchart page. Download them there to keep them.
+    stop_draft: Show the saved version
+  buttons:
+    write_letter: Write my letter
+    find_path: Find my appeal path
+    go: "{title}"
+  cond:
+    item: "{key} is {values}"
+    or: " or "
+    and: "; "
