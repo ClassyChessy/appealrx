@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <!--
-  AppealPath
+  AppealPath/AppealRx
   The app code is in this file. It holds no content: the site reads
     workflow.yaml  the flowchart (questions, coverages and steps, reasons, pages, letter)
     site.yaml      the words around it (labels, settings, sample letter, privacy page)
-  index.html#flowchart draws workflow.yaml as a flowchart and lets you edit it.
+  index.html #flowchart draws workflow.yaml as a flowchart and lets you edit it.
   Sections below: STYLES, then SCRIPT (content, path finder engine, search, dates,
   routing, buttons, views, flowchart page, app, start).
 -->
@@ -12,8 +12,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AppealPath</title>
+<title>AppealRx</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Ccircle cx=%279%27 cy=%2731%27 r=%276%27 fill=%27%231f2328%27/%3E%3Ccircle cx=%2731%27 cy=%279%27 r=%276%27 fill=%27%231849c6%27/%3E%3C/svg%3E">
+<!-- ADDED (GoatCounter visit counts): start. Sends only the page address, e.g. /appealrx/#guide-aca.
+     No cookies; never the path finder answers, searches or letter text. -->
+<script>
+  window.goatcounter = { no_onload: true };  // count manually so #pages are counted
+  function countPage() {
+    if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: location.pathname + (location.hash || '#home') });
+  }
+  window.addEventListener('load', countPage);        // the page a visitor lands on
+  window.addEventListener('hashchange', countPage);  // every page after that
+</script>
+<script data-goatcounter="https://appealrx.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<!-- ADDED (GoatCounter visit counts): end -->
 
 <!-- ===================== STYLES ===================== -->
 <style>
@@ -282,6 +294,59 @@ td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
 .fields dd pre{white-space:pre-wrap;font-size:12px;background:var(--soft);padding:8px;border-radius:6px;margin:0}
 .fields .fields{padding-left:10px;border-left:2px solid var(--line)}
 @media(max-width:1100px){.fc-grid{grid-template-columns:minmax(0,1fr)}.fc-side{position:static;max-height:none}}
+
+/* NEW (send stage): plan steps at the top of a stage page, Back/Next at the bottom */
+.stepper{margin:0 0 20px}
+.stepper-count{margin:0 0 6px;font-size:13px;color:var(--muted)}
+.stepper ol{list-style:none;margin:0;padding:0!important;display:flex;gap:6px}
+.stepper li{flex:1;min-width:0;margin:0!important}
+.stepper a{display:flex;align-items:center;gap:8px;padding:8px 10px;min-height:44px;border:1px solid var(--line);border-radius:10px;color:var(--muted);text-decoration:none}
+.stepper .done a{color:var(--ink)}
+.stepper .on a{border-color:var(--brand);background:var(--soft);color:var(--ink);font-weight:600}
+.stepper-n{flex:none;display:grid;place-items:center;width:24px;height:24px;border:1.5px solid currentColor;border-radius:50%;font-size:13px}
+.stepper .on .stepper-n{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.stepper-l{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px}
+@media(max-width:640px){.stepper li:not(.on){flex:none}.stepper li:not(.on) .stepper-l{display:none}}
+.stagebar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 0;padding:12px 0;background:var(--bg);border-top:1px solid var(--line)}
+.stagebar .btn{min-height:48px}
+.stagebar-hint{flex:1;text-align:right;font-size:14px;color:var(--muted)}
+/* NEW (send stage): Send and After pages */
+.page>.card{margin:0 0 14px}
+.sendcard .send-to,.also .send-to{margin:0 0 8px;font-size:18px;font-weight:600}
+.contacts{margin:12px 0;padding:12px 14px;border-radius:10px;background:var(--soft)}
+.contacts dl{display:grid;gap:8px;margin:0}
+.contacts dt{font-size:13px;color:var(--muted)}
+.contacts dd{margin:0;overflow-wrap:anywhere}
+.tip{margin:10px 0;padding:4px 12px;border-left:3px solid var(--brand)}
+.mini-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:4px 20px;margin:8px 0 10px}
+.mini-dl dt{font-size:13px;color:var(--muted)}
+.mini-dl dd{margin:0}
+/* CHANGED (send stage): folded steps, notes and letter details */
+.t-more>summary,.notes>details>summary,details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.t-more>summary .t-name{margin:0}
+.t-file{font-size:14px;color:var(--muted)}
+.notes>details>summary,details.more>summary{font-weight:600;color:var(--link)}
+details.more{margin:0 0 14px;padding:0 16px;border:1px solid var(--line);border-radius:16px}
+details.more[open]{padding-bottom:8px}
+details.more fieldset{border:0;padding:0;margin:0}
+.fixed-to{padding:10px 12px;border-radius:10px;background:var(--soft)}
+
+/* NEW (home start): the first question on the home page, search below it, the Start here card */
+.home-start{width:min(100%,760px);text-align:left;border:1px solid var(--line);border-radius:16px;padding:20px 20px 18px;background:var(--bg)}
+.home-step{margin:0 0 4px;color:var(--muted);font-size:14px;font-weight:600}
+.home-start h1{margin:0;font-size:24px;line-height:1.3}
+.home-start .hint{margin:12px 0 0}
+.home-search{width:min(100%,560px);margin-top:6px}
+.home-search h2{margin:0 0 8px;font-size:16px;font-weight:600;color:var(--muted)}
+.results{max-width:652px}
+.start-card{border-color:var(--brand)}
+.start-card p.start-tag{display:inline-block;margin:0 0 8px;padding:2px 10px;border-radius:999px;background:var(--brand);color:var(--brand-ink);font-size:14px;font-weight:700}
+.start-h{margin:0 0 4px;font-size:20px;line-height:1.3}
+.start-card p.start-why{margin-top:8px}
+.start-card .cta-row{margin:14px 0 0}
+.results-alt,.finder-alt{margin:24px 0 0;color:var(--muted)}
+.results-start .chips{justify-content:flex-start;margin:8px 0 0}
+.helpbox p{margin:0 0 12px;max-width:65ch}
 </style>
 </head>
 <body>
@@ -310,10 +375,15 @@ const { useEffect, useRef, useState } = React;
    ===================================================================== */
 
 const FILES = { workflow: 'workflow.yaml', site: 'site.yaml' };
-const ACTIONS = ['write_letter', 'find_path', 'go', 'link']; // the backbone actions a button can call
-const NODE_TYPES = ['question', 'result'];
+const ACTIONS = ['write_letter', 'find_path', 'go', 'link', 'search']; // the backbone actions a button can call. CHANGED (home start): search
+const NODE_TYPES = ['question', 'result', 'help']; // CHANGED (home start): help boxes, e.g. for "Not sure"
 const SEARCH_TABS = ['guide', 'form', 'deadline'];
-const LETTER_FIELDS = ['today', 'plan', 'send_to', 'request', 'name', 'member_id', 'dob', 'denial_date', 'ref', 'drug',
+// NEW (send stage): the pages a stage can show (page -> address), how a step can be sent, and its contact fields
+const STAGE_PAGES = { path: 'find', letter: 'letter', send: 'send', after: 'after' };
+const SEND_WAYS = ['fax', 'mail', 'courier', 'portal', 'phone', 'phone_urgent', 'fax_urgent', 'email', 'prescriber', 'automatic', 'follow_notice', 'lawyer'];
+const CONTACTS = ['address', 'courier', 'fax', 'fax_urgent', 'phone', 'phone_urgent', 'email', 'portal'];
+// CHANGED (send stage): 'to' added
+const LETTER_FIELDS = ['today', 'to', 'plan', 'send_to', 'request', 'name', 'member_id', 'dob', 'denial_date', 'ref', 'drug',
   'drug_short', 'prescriber', 'reason_quote', 'point1', 'why_urgent', 'signature_name', 'phone'];
 let C = null; // the built content, replaced when the flowchart page tries edits on the site
 
@@ -383,6 +453,19 @@ function buildContent(texts) {
     if (!/^[A-Za-z0-9_-]+$/.test(id)) warn(id, 'ids may only use letters, numbers, _ and -');
     kinds[id] = kind;
   };
+  // NEW (send stage): a step's where_to_send block
+  const normSend = (v, sid) => {
+    const w = obj(v);
+    const send = {
+      to: str(w.to), letter_to: str(w.letter_to), reviewer: w.reviewer === true || str(w.reviewer) === 'true', find_it: str(w.find_it),
+      ways: arr(w.ways).map(str), contacts_when: str(w.contacts_when), tip: str(w.tip), source: str(w.source), editor_note: str(w.editor_note),
+    };
+    CONTACTS.forEach((k) => { send[k] = str(w[k]); });
+    if (v == null) warn(sid, 'has no where_to_send, so the Send page can only say to check the notice');
+    send.ways.filter((x) => !SEND_WAYS.includes(x)).forEach((x) => warn(sid, `where_to_send ways: "${x}" should be one of ${SEND_WAYS.join(', ')}`, 'workflow', 'ways'));
+    ['portal', 'source'].forEach((k) => { if (send[k] && !/^https?:\/\//.test(send[k])) warn(sid, `where_to_send ${k} should be a full https:// address`, 'workflow', k); });
+    return send;
+  };
   const buttons = (list, owner, onStep) => arr(list).map((b) => {
     const item = typeof b === 'string' ? { [b]: null } : obj(b);
     const keys = Object.keys(item).filter((k) => k !== 'label');
@@ -399,6 +482,7 @@ function buildContent(texts) {
     n = obj(n);
     c.nodes[id] = {
       id, type: str(n.type), ask: str(n.ask), hint: str(n.hint), next: str(n.next), title: str(n.title), editor_note: str(n.editor_note),
+      text: str(n.text), // NEW (home start): the words of a help box
       choices: arr(n.choices).map((ch) => {
         ch = obj(ch);
         const set = {};
@@ -435,6 +519,7 @@ function buildContent(texts) {
         decide: str(s.decision), here: s.here === true || str(s.here) === 'true', only_if: normCond(s.only_if),
         same_time: arr(s.same_time_as).map((x) => ({ step: str(obj(x).step), only_if: normCond(obj(x).only_if) })),
         buttons: buttons(s.buttons, sid, true), editor_note: str(s.editor_note),
+        send: normSend(s.where_to_send, sid), // NEW (send stage)
       };
       if (!step.title) warn(sid, 'needs a title');
       const wl = step.buttons.find((b) => b.action === 'write_letter');
@@ -469,12 +554,41 @@ function buildContent(texts) {
     c.pageOrder.push(id);
   });
 
+  // NEW (send stage): the reader's plan, in order
+  c.stages = arr(wf.stages).map((x, i) => {
+    x = obj(x);
+    const st = { page: str(x.page), label: str(x.label), next: str(x.next), include: arr(x.include).map(str), proof: str(x.proof), if_yes: str(x.if_yes), if_silent: str(x.if_silent) };
+    if (!(st.page in STAGE_PAGES)) warn('stages', `stage ${i + 1}: page should be one of ${Object.keys(STAGE_PAGES).join(', ')} (found "${st.page}")`);
+    if (!st.label) warn('stages', `stage ${i + 1} needs a label`);
+    return st;
+  }).filter((st) => st.page in STAGE_PAGES);
+  if (new Set(c.stages.map((st) => st.page)).size !== c.stages.length) warn('stages', 'each page may appear only once');
+  if (!c.stages.length) warn('stages', 'no stages found, so the stage bar and the Next buttons are hidden');
+
+  // NEW (home start): hand-picked "Start here" cards for search, from best_bets
+  c.bestBets = arr(wf.best_bets).map((b, i) => {
+    b = obj(b);
+    const where = `best bet ${i + 1}`;
+    const bet = {
+      words: arr(b.words).map((w) => str(w).toLowerCase().trim()).filter(Boolean), title: str(b.title), why: str(b.why), page: str(b.page),
+      start: 'start' in b ? Object.fromEntries(Object.entries(obj(b.start)).map(([k, v]) => [k, str(v)])) : null,
+    };
+    if (!bet.words.length) warn('best_bets', `${where} needs words:`);
+    if (!bet.page === !bet.start) warn('best_bets', `${where} needs start: (opens the path finder) or page: (opens an info page), one of the two`);
+    if (bet.page && !c.pages[bet.page]) warn('best_bets', `${where}: page "${bet.page}" is not in pages`);
+    if (bet.start && 'coverage' in bet.start && !c.coverages[bet.start.coverage]) warn('best_bets', `${where}: coverage "${bet.start.coverage}" is not in coverages`);
+    if (bet.start && 'reason' in bet.start && !c.reasons[bet.start.reason]) warn('best_bets', `${where}: reason "${bet.start.reason}" is not in reasons`);
+    if (bet.start && !bet.start.coverage && !bet.start.reason && !bet.title) warn('best_bets', `${where} fills in no coverage or reason, so it needs a title:`);
+    return bet;
+  });
+
   // checks that need every id
   if (!c.order.length) warn('coverages', 'no coverages found');
   if (!c.reasonOrder.length) warn('reasons', 'no reasons found');
   if (!c.nodes[c.start] || c.nodes[c.start].type !== 'question') warn('start', `should name a question in path_finder (found "${c.start}")`);
   Object.values(c.nodes).forEach((n) => {
     if (!NODE_TYPES.includes(n.type)) return warn(n.id, `type should be ${NODE_TYPES.join(' or ')}`);
+    if (n.type === 'help' && !n.title) warn(n.id, 'a help box needs a title'); // NEW (home start)
     if (n.type !== 'question') return;
     if (!n.ask) warn(n.id, 'needs ask:');
     if (!n.choices.length) warn(n.id, 'needs at least one choice');
@@ -490,8 +604,9 @@ function buildContent(texts) {
   });
   const allButtons = [...Object.values(c.nodes), ...Object.values(c.steps), ...Object.values(c.pages)].flatMap((x) => x.buttons);
   allButtons.forEach((b) => {
-    if (b.action === 'go' && !c.coverages[str(b.value)] && !c.pages[str(b.value)]) warn(b.owner, `go: "${str(b.value)}" is not a coverage or page id`);
+    if (b.action === 'go' && str(b.value) !== 'home' && !c.coverages[str(b.value)] && !c.pages[str(b.value)]) warn(b.owner, `go: "${str(b.value)}" is not a coverage or page id, or home`); // CHANGED (home start): go: home
     if (b.action === 'link' && (!/^https?:\/\//.test(str(b.value)) || !b.label)) warn(b.owner, 'a link button needs a full https:// address and a label');
+    if (b.action === 'search' && b.value != null && typeof b.value !== 'string') warn(b.owner, 'search: takes the words to search for, or "" to open an empty search'); // NEW (home start)
     if (b.action === 'write_letter' && !b.onStep && str(b.value)) warn(b.owner, 'write_letter wording only works on a step; leave it blank here');
     if (b.action === 'find_path' && b.value != null) {
       const v = obj(b.value);
@@ -629,18 +744,20 @@ function search(q) {
   }).filter((e) => e.score > 0).sort((a, b) => b.score - a.score);
 }
 
-// Picks the coverage a search is about, if any (a strong word counts 3, any other match 1).
-function bestCoverage(q) {
-  const ts = tokens(q);
-  let best = null, top = 0;
-  C.order.forEach((id) => {
-    const p = C.coverages[id];
-    const hay = (p.name + ' ' + p.keywords).toLowerCase();
-    const s = ts.reduce((n, w) => n + (p.strong.includes(w) ? 3 : hay.includes(w) ? 1 : 0), 0);
-    if (s > top) { top = s; best = p; }
-  });
-  return top >= 2 ? best : null;
+// CHANGED (home start): the "Start here" card comes from best_bets in workflow.yaml (picked by hand)
+// instead of being guessed from the search words. The longest matching phrase wins; ties go to the first listed.
+function bestBet(q) {
+  const pad = (x) => ' ' + x.toLowerCase().replace(/\.(?=\s|$)/g, ' ').replace(/[^a-z0-9.-]+/g, ' ').trim() + ' ';
+  const text = pad(q);
+  let best = null, len = 0;
+  C.bestBets.forEach((b) => b.words.forEach((w) => {
+    const ww = pad(w);
+    if (ww.trim() && text.includes(ww) && ww.length > len) { best = b; len = ww.length; }
+  }));
+  return best;
 }
+// NEW (home start): the search result a card stands for, so it is not listed twice
+const betKey = (b) => (b.page ? 'p-' + b.page : b.start.coverage ? 'g-' + b.start.coverage : b.start.reason ? 'r-' + b.start.reason : '');
 
 /* =====================================================================
    DATES
@@ -696,6 +813,7 @@ function useHash() {
 
 function buttonLabel(b) {
   if (b.label) return b.label;
+  if (b.action === 'go' && str(b.value) === 'home') return t('buttons.go_home'); // NEW (home start)
   if (b.action === 'go') {
     const target = C.coverages[str(b.value)] || C.pages[str(b.value)];
     return t('buttons.go', { title: target ? target.name || target.title : str(b.value) });
@@ -785,24 +903,35 @@ function Sources({ label, sources }) {
    HOME
    ===================================================================== */
 
-function Home({ query, setQuery, onSearch, go }) {
+// CHANGED (home start): the path finder's first question is the main thing on the home page, and search
+// sits below it, smaller. Picking an answer opens the path finder with that answer filled in.
+function Home({ query, setQuery, onSearch, go, startFinder }) {
+  const { current, choices } = walk({});
+  const at = stageIndex('path');
   return (
     <div className="home">
       <nav className="home-nav">
+        <a href="#search">{t('nav.search')}</a>{/* NEW (home start): search is one tap away on phones, where the box sits below the question */}
         <a href="#guides">{t('nav.guides')}</a>
         <a href="#letter">{t('nav.letter')}</a>
       </nav>
       <main className="home-main">
         <Logo size="lg" onClick={() => go('home')} />
         <p className="tag">{t('home.tagline')}</p>
-        <SearchBox value={query} onChange={setQuery} onSubmit={onSearch} big />
-        <div className="home-btns">
-          <button className="btn" onClick={() => go('find')}>{t('home.find_button')}</button>
-          <button className="btn" onClick={() => go('letter')}>{t('home.letter_button')}</button>
-        </div>
-        <div className="chips" aria-label={t('home.popular_aria')}>
-          {C.popular.map((p) => <button key={p} className="chip" onClick={() => { setQuery(p); onSearch(p); }}>{p}</button>)}
-        </div>
+        {current ? (
+          <section className="home-start" aria-labelledby="home-q">
+            {at >= 0 && <p className="home-step">{t('home.start_label', { n: at + 1, total: C.stages.length, label: C.stages[at].label })}</p>}
+            <h1 id="home-q">{current.ask}</h1>
+            <Choices choices={choices} onPick={(ch) => startFinder({ ...ch.set })} />
+            {current.hint && <p className="hint">{current.hint}</p>}
+          </section>
+        ) : (
+          <button className="btn primary" onClick={() => go('find')}>{t('buttons.find_path')}</button>
+        )}
+        <section className="home-search" aria-labelledby="home-s">
+          <h2 id="home-s">{t('home.search_title')}</h2>
+          <SearchBox value={query} onChange={setQuery} onSubmit={onSearch} />
+        </section>
       </main>
       <Footer />
     </div>
@@ -815,12 +944,38 @@ function Home({ query, setQuery, onSearch, go }) {
 
 const TABS = ['all', ...SEARCH_TABS];
 
-function Results({ query, go, startFinder, openLetter }) {
+// CHANGED (home start): one hand-picked "Start here" card, a few results and "Show more", no side panel, and
+// tabs only when there are enough results to need them. Before any search, it offers the common searches.
+function Results({ query, setQuery, onSearch, go, startFinder, openLetter }) {
   const [tab, setTab] = useState('all');
-  const hits = search(query);
-  const shown = tab === 'all' ? hits : hits.filter((h) => h.type === tab);
-  const prog = bestCoverage(query);
-  const first = prog && prog.steps.find((s) => s.days || s.months);
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    setTab('all');
+    setMore(false);
+    if (!query) { const box = document.getElementById('q'); if (box) box.focus(); }
+  }, [query]);
+  const alt = <p className="results-alt">{t('results.alt_lead')} <button className="link" onClick={() => go('find')}>{t('results.alt_link')}</button></p>;
+
+  if (!query) {
+    return (
+      <main className="page results-start">
+        <h1>{t('results.start_title')}</h1>
+        <p className="lead">{t('results.start_lead')}</p>
+        <div className="chips" aria-label={t('home.popular_aria')}>
+          {C.popular.map((p) => <button key={p} className="chip" onClick={() => { setQuery(p); onSearch(p); }}>{p}</button>)}
+        </div>
+        {alt}
+      </main>
+    );
+  }
+
+  const bet = bestBet(query);
+  const hits = search(query).filter((h) => !bet || h.key !== betKey(bet));
+  const tabs = hits.length >= Number(setting('tabs_from', '6'));
+  const shown = tabs && tab !== 'all' ? hits.filter((h) => h.type === tab) : hits;
+  const visible = more ? shown : shown.slice(0, Number(setting('results_shown', '3')));
+  const card = bet && tab === 'all';
+  const n = shown.length + (card ? 1 : 0);
   const open = (h) => {
     if (h.go.view === 'guide') go('guide-' + h.go.id);
     else if (h.go.view === 'letter') openLetter({ reason: h.go.reason });
@@ -829,47 +984,108 @@ function Results({ query, go, startFinder, openLetter }) {
 
   return (
     <div className="results-wrap">
-      <div className="tabs" role="tablist">
-        {TABS.map((k) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t('results.tab_' + k)}</button>)}
-      </div>
-      <div className="results-grid">
-        <section className="results">
-          <p className="count"><Rich text={t(shown.length === 1 ? 'results.count_one' : 'results.count_many', { n: shown.length, q: query })} /></p>
-          {prog && first && tab === 'all' && (
-            <div className="answer">
-              <p className="answer-k">{prog.short}</p>
-              <p className="answer-big">{first.file}</p>
-              <p><Rich text={t('results.answer_line', { step: first.title.toLowerCase(), who: first.who.toLowerCase(), decide: first.decide })} /></p>
-              <button className="link" onClick={() => go('guide-' + prog.id)}>{t('results.answer_link')}</button>
-            </div>
-          )}
-          {shown.length === 0 && (
-            <div className="empty">
-              <p>{t('results.empty')}</p>
-              <button className="btn" onClick={() => go('find')}>{t('results.empty_button')}</button>
-            </div>
-          )}
-          <ol className="hits">
-            {shown.map((h) => (
-              <li key={h.key}>
-                <p className="crumb">{h.crumb}</p>
-                <button className="hit-title" onClick={() => open(h)}>{h.title}</button>
-                <p className="snip">{h.snippet}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-        {prog && (
-          <aside className="panel">
-            <h2>{prog.name}</h2>
-            <p className="muted">{prog.about}</p>
-            <ol className="mini">
-              {prog.steps.map((s) => <li key={s.id}><b>{s.title}</b><span>{s.file}</span></li>)}
-            </ol>
-            <button className="btn primary" onClick={() => startFinder({ coverage: prog.id })}>{t('results.panel_button')}</button>
-          </aside>
+      {tabs && (
+        <div className="tabs" role="tablist">
+          {TABS.map((k) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t('results.tab_' + k)}</button>)}
+        </div>
+      )}
+      <section className="results">
+        {n > 0 && <p className="count"><Rich text={t(n === 1 ? 'results.count_one' : 'results.count_many', { n, q: query })} /></p>}
+        {card && <StartCard bet={bet} go={go} startFinder={startFinder} openLetter={openLetter} />}
+        {n === 0 && (
+          <div className="empty">
+            <p>{t('results.empty')}</p>
+            <button className="btn" onClick={() => go('find')}>{t('results.empty_button')}</button>
+          </div>
         )}
+        <ol className="hits">
+          {visible.map((h) => (
+            <li key={h.key}>
+              <p className="crumb">{h.crumb}</p>
+              <button className="hit-title" onClick={() => open(h)}>{h.title}</button>
+              <p className="snip">{h.snippet}</p>
+            </li>
+          ))}
+        </ol>
+        {shown.length > visible.length && (
+          <button className="btn" onClick={() => setMore(true)}>
+            {t(shown.length - visible.length === 1 ? 'results.more_one' : 'results.more_many', { n: shown.length - visible.length })}
+          </button>
+        )}
+        {n > 0 && alt}
+      </section>
+    </div>
+  );
+}
+
+// NEW (home start): the hand-picked result for a search (best_bets in workflow.yaml). Its main button opens
+// the path finder with the bet's answers filled in; an info-page bet opens that page instead.
+function StartCard({ bet, go, startFinder, openLetter }) {
+  const cov = bet.start && C.coverages[bet.start.coverage];
+  const r = bet.start && C.reasons[bet.start.reason];
+  const pg = C.pages[bet.page];
+  const first = cov && cov.steps.find((s) => s.days || s.months);
+  const title = bet.title || (pg ? pg.title : cov ? t('search.guide_title', { name: cov.name }) : r ? t('search.playbook_title', { label: r.label }) : '');
+  const why = bet.why || (!first && r ? r.argument : '');
+  return (
+    <section className="answer start-card" aria-labelledby="start-h">
+      <p className="start-tag">{t('results.start_here')}</p>
+      <h2 id="start-h" className="start-h">{title}</h2>
+      {first && <p className="answer-big">{first.file}</p>}
+      {first && <p><Rich text={t('results.answer_line', { step: first.title.toLowerCase(), who: first.who.toLowerCase(), decide: first.decide })} /></p>}
+      {why && <p className="start-why"><Rich text={why} /></p>}
+      <div className="cta-row">
+        {pg
+          ? <button className="btn primary" onClick={() => go('page-' + pg.id)}>{t('results.start_read')}</button>
+          : <button className="btn primary" onClick={() => startFinder({ ...bet.start })}>{t('results.panel_button')}</button>}
+        {cov && <button className="btn" onClick={() => go('guide-' + cov.id)}>{t('results.answer_link')}</button>}
+        {r && <button className="btn" onClick={() => openLetter({ reason: r.id })}>{t('results.start_letter')}</button>}
       </div>
+    </section>
+  );
+}
+
+/* =====================================================================
+   NEW (send stage): STAGES, the reader's plan from stages: in workflow.yaml
+   (Find your path, Write your letter, Send it, After you send). Each stage
+   page shows the Stepper at the top and the StageBar (Back, Next) at the bottom.
+   ===================================================================== */
+
+const stageOf = (page) => C.stages.find((st) => st.page === page);
+const stageIndex = (page) => C.stages.findIndex((st) => st.page === page);
+
+function Stepper({ page }) {
+  const at = stageIndex(page);
+  if (at < 0) return null;
+  return (
+    <nav className="stepper" aria-label={t('stage.aria')}>
+      <p className="stepper-count">{t('stage.of', { n: at + 1, total: C.stages.length })}</p>
+      <ol>
+        {C.stages.map((st, i) => (
+          <li key={st.page} className={i === at ? 'on' : i < at ? 'done' : ''}>
+            <a href={'#' + STAGE_PAGES[st.page]} aria-current={i === at ? 'step' : undefined}>
+              <span className="stepper-n">{i + 1}</span><span className="stepper-l">{st.label}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+// Back and Next stay in view at the bottom of the screen. Next uses the stage's next: wording unless the page passes its own.
+function StageBar({ page, go, onNext, nextLabel, disabled, hint }) {
+  const at = stageIndex(page);
+  if (at < 0) return null;
+  const prev = C.stages[at - 1];
+  const after = C.stages[at + 1];
+  const label = nextLabel || C.stages[at].next;
+  const showNext = label && (onNext || after);
+  return (
+    <div className="stagebar">
+      {prev ? <button className="btn" onClick={() => go(STAGE_PAGES[prev.page])}>{t('stage.back')}</button> : <span />}
+      {disabled && hint && <span className="stagebar-hint">{hint}</span>}
+      {showNext && <button className="btn primary" disabled={disabled} onClick={() => (onNext ? onNext() : go(STAGE_PAGES[after.page]))}>{label}</button>}
     </div>
   );
 }
@@ -891,7 +1107,31 @@ function Question({ n, title, answer, onReset, children }) {
   );
 }
 
-function Finder({ answers, setAnswers, run }) {
+// NEW (home start): the answer buttons of a question, used by the path finder and the home page
+function Choices({ choices, onPick }) {
+  return (
+    <div className={'opts' + (choices.length <= 2 || !choices.some(choiceDetail) ? ' two' : '')}>
+      {choices.map((ch, i) => (
+        <button key={i} className="opt" onClick={() => onPick(ch)}>
+          <b>{choiceLabel(ch)}</b>{choiceDetail(ch) && <span>{choiceDetail(ch)}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// NEW (home start): a help box from path_finder (type: help), e.g. after "Not sure" on the first question
+function HelpBox({ node, run }) {
+  return (
+    <section className="result helpbox">
+      <h2 className="result-h">{node.title}</h2>
+      {node.text.split(/\n\s*\n/).filter((p) => p.trim()).map((p, i) => <p key={i}><Rich text={p.trim()} /></p>)}
+      <Buttons list={node.buttons} ctx={{}} run={run} />
+    </section>
+  );
+}
+
+function Finder({ answers, setAnswers, run, go, openLetter }) { // CHANGED (send stage): go, openLetter for the stage bar
   const { trail, current, choices, end } = walk(answers);
   // "Change" clears the answers from that question on.
   const reset = (i) => {
@@ -902,6 +1142,7 @@ function Finder({ answers, setAnswers, run }) {
   const pick = (ch) => setAnswers({ ...answers, ...ch.set });
   return (
     <main className="page">
+      <Stepper page="path" />{/* NEW (send stage) */}
       <h1>{t('finder.title')}</h1>
       <p className="lead">{t('finder.lead')}</p>
       {trail.map((x, i) => (
@@ -909,17 +1150,16 @@ function Finder({ answers, setAnswers, run }) {
       ))}
       {current && (
         <Question n={trail.length + 1} title={current.ask}>
-          <div className={'opts' + (choices.length <= 2 || !choices.some(choiceDetail) ? ' two' : '')}>
-            {choices.map((ch, i) => (
-              <button key={i} className="opt" onClick={() => pick(ch)}>
-                <b>{choiceLabel(ch)}</b>{choiceDetail(ch) && <span>{choiceDetail(ch)}</span>}
-              </button>
-            ))}
-          </div>
+          <Choices choices={choices} onPick={pick} />{/* CHANGED (home start): shared with the home page */}
           {current.hint && <p className="hint">{current.hint}</p>}
         </Question>
       )}
-      {end && <PathResult node={end} answers={answers} run={run} />}
+      {end && (end.type === 'help' ? <HelpBox node={end} run={run} /> : <PathResult node={end} answers={answers} run={run} />)}{/* CHANGED (home start) */}
+      {/* NEW (home start): a way out for readers the questions don't fit */}
+      <p className="finder-alt">{t('finder.alt_lead')} <button className="link" onClick={() => run({ action: 'search', value: '' })}>{t('finder.alt_link')}</button></p>
+      {/* NEW (send stage): Next opens the letter for the step the reader is probably at */}
+      <StageBar page="path" go={go} disabled={!end || !C.coverages[answers.coverage]} hint={t('stage.locked')}
+        onNext={() => openLetter({ coverage: answers.coverage, step: defaultLetterStep(answers.coverage) })} />
     </main>
   );
 }
@@ -932,7 +1172,6 @@ function PathResult({ node, answers, run }) {
   const dated = steps.filter((s) => s.days || s.months);
   const [stepId, setStepId] = useState((dated.find((s) => steps.indexOf(s) >= hereAt) || dated[0] || {}).id);
   const [date, setDate] = useState(sampleNoticeDate());
-  const [done, setDone] = useState({});
   if (!p) return <p className="result">{t('path.needs_answers')}</p>;
   const step = C.steps[stepId] || dated[0];
   const due = step && date ? addTime(date, step) : null;
@@ -946,11 +1185,9 @@ function PathResult({ node, answers, run }) {
       {node.callouts.filter((x) => matches(x.only_if, answers)).map((x, i) => <div key={i} className="urgent" role="note"><Rich text={x.text} /></div>)}
       <div className="result-grid">
         <ol className="timeline">
-          {steps.map((s, i) => (
-            <li key={s.id} className={i === hereAt ? 'here' : i < hereAt ? 'past' : ''}>
-              <span className="dot">{i + 1}</span>
-              <div>
-                <p className="t-name">{s.title}{i === hereAt && <em>{t('path.here')}</em>}</p>
+          {steps.map((s, i) => {
+            const body = (
+              <>
                 <p className="t-who">{s.who}</p>
                 <dl>
                   <div><dt>{t('path.file_within')}</dt><dd>{s.file}</dd></div>
@@ -960,12 +1197,27 @@ function PathResult({ node, answers, run }) {
                   <p key={x.step} className="same-time"><Rich text={t('path.same_time', { step: C.steps[x.step].title })} /></p>
                 ))}
                 <Buttons list={s.buttons} ctx={{ coverage: p.id, step: s.id }} run={run} small />
-              </div>
-            </li>
-          ))}
+              </>
+            );
+            // CHANGED (send stage): only the step the reader is probably at is open; the others fold to one line
+            return (
+              <li key={s.id} className={i === hereAt ? 'here' : i < hereAt ? 'past' : ''}>
+                <span className="dot">{i + 1}</span>
+                {i === hereAt ? (
+                  <div><p className="t-name">{s.title}<em>{t('path.here')}</em></p>{body}</div>
+                ) : (
+                  <details className="t-more"><summary><span className="t-name">{s.title}</span> <span className="t-file">{s.file}</span></summary>{body}</details>
+                )}
+              </li>
+            );
+          })}
+          {/* CHANGED (send stage): notes and rules fold away */}
           <li className="notes">
-            {p.notes.map((n, i) => <p key={i}>{n}</p>)}
-            <Sources label={t('path.rules')} sources={p.sources} />
+            <details>
+              <summary>{t('path.more')}</summary>
+              {p.notes.map((n, i) => <p key={i}>{n}</p>)}
+              <Sources label={t('path.rules')} sources={p.sources} />
+            </details>
           </li>
         </ol>
         <div className="side">
@@ -994,14 +1246,7 @@ function PathResult({ node, answers, run }) {
             {r && <blockquote>{r.line}</blockquote>}
             <Buttons list={node.buttons} ctx={{ coverage: p.id }} run={run} />
           </div>
-          <div className="card">
-            <h3>{t('path.gather_title')}</h3>
-            <ul className="check">
-              {node.gather.concat(p.forms).map((c) => (
-                <li key={c}><label><input type="checkbox" checked={!!done[c]} onChange={() => setDone({ ...done, [c]: !done[c] })} /> <span>{c}</span></label></li>
-              ))}
-            </ul>
-          </div>
+          {/* CHANGED (send stage): the "what to gather" checklist moved to the Send page */}
         </div>
       </div>
     </section>
@@ -1047,13 +1292,22 @@ function testIf(expr, conds) {
   });
 }
 
+// NEW (send stage): a step's address, when it is the same for everyone (no contacts_when)
+const fixedAddress = (step) => (step && step.send.address && !step.send.contacts_when ? step.send.address : '');
+
 function makeLetter(f, answers = {}) {
   const r = C.reasons[f.reason];
   const step = C.steps[f.step];
   const term = step ? step.letter : t('letter.default_request');
+  // NEW (send stage): who the letter is addressed to, and a fixed address when the step has one for everyone
+  const send = step ? step.send : null;
+  const fixed = fixedAddress(step);
+  const plan = f.plan || t('blank.plan');
   const v = {
     today: prettyDate(new Date().toISOString().slice(0, 10)),
-    plan: f.plan || t('blank.plan'), send_to: f.where || t('blank.send_to'),
+    to: send && send.letter_to ? send.letter_to : t('letter.default_to', { plan }), // NEW (send stage)
+    // CHANGED (send stage): a fixed address first, without repeating the name already on the {to} line
+    plan, send_to: fixed ? fixed.replace((send.letter_to || '') + ', ', '') : f.where || t('blank.send_to'),
     request: f.urgent ? t('letter.urgent_request', { term }) : term,
     name: f.name || t('blank.name'), member_id: f.memberId || t('blank.member_id'),
     dob: f.dob ? prettyDate(f.dob) : t('blank.dob'), denial_date: prettyDate(f.denialDate), ref: f.ref || t('blank.ref'),
@@ -1062,7 +1316,8 @@ function makeLetter(f, answers = {}) {
     point1: f.history.trim() || (r ? r.line : ''), why_urgent: f.whyUrgent || t('blank.why'),
     signature_name: f.name || t('blank.signature_name'), phone: f.phone || t('blank.phone'),
   };
-  const conds = { ...answers, coverage: f.coverage, reason: f.reason, urgent: f.urgent ? 'yes' : 'no', step: f.step };
+  const conds = { ...answers, coverage: f.coverage, reason: f.reason, urgent: f.urgent ? 'yes' : 'no', step: f.step,
+    reviewer: send && send.reviewer ? 'yes' : 'no' }; // CHANGED (send stage): reviewer
   const out = [];
   const open = [];
   C.letter.split('\n').forEach((line) => {
@@ -1078,7 +1333,7 @@ function Field({ id, label, children, hint }) {
   return <div className="field"><label htmlFor={id}>{label}</label>{children}{hint && <p className="fine">{hint}</p>}</div>;
 }
 
-function LetterBuilder({ f, setF, answers }) {
+function LetterBuilder({ f, setF, answers, go }) { // CHANGED (send stage): go, for the stage bar
   const [copied, setCopied] = useState('');
   const set = (k) => (e) => {
     const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
@@ -1087,12 +1342,15 @@ function LetterBuilder({ f, setF, answers }) {
   const text = makeLetter(f, answers);
   const steps = letterSteps(f.coverage);
   const r = C.reasons[f.reason];
+  const st = C.steps[f.step]; // NEW (send stage)
+  const fixed = fixedAddress(st); // NEW (send stage)
   const copy = async () => {
     try { await navigator.clipboard.writeText(text); setCopied(t('letter.copied')); } catch { setCopied(t('letter.copy_failed')); }
     setTimeout(() => setCopied(''), 2500);
   };
   return (
     <main className="page wide">
+      <Stepper page="letter" />{/* NEW (send stage) */}
       <h1>{t('letter.title')}</h1>
       <PrivacyNote>{t('letter.privacy')}</PrivacyNote>
       <div className="builder">
@@ -1125,8 +1383,12 @@ function LetterBuilder({ f, setF, answers }) {
               <textarea id="f-hist" rows="4" value={f.history} onChange={set('history')} />
             </Field>
           </fieldset>
+          {/* CHANGED (send stage): the header details fold away; the preview shows what is still blank */}
+          <details className="more">
+          <summary>{t('letter.details_summary')}</summary>
           <fieldset>
             <legend>{t('letter.group_header')}</legend>
+            {fixed && <p className="fixed-to"><b>{t('letter.fixed_to')}</b><br />{st.send.letter_to}<br />{fixed}</p>}{/* NEW (send stage) */}
             <div className="row2">
               <Field id="f-name" label={t('letter.name')}><input id="f-name" value={f.name} onChange={set('name')} /></Field>
               <Field id="f-dob" label={t('letter.dob')}><input id="f-dob" type="date" value={f.dob} onChange={set('dob')} /></Field>
@@ -1137,11 +1399,13 @@ function LetterBuilder({ f, setF, answers }) {
             </div>
             <div className="row2">
               <Field id="f-plan" label={t('letter.plan')}><input id="f-plan" value={f.plan} onChange={set('plan')} /></Field>
-              <Field id="f-where" label={t('letter.send_to')}><input id="f-where" value={f.where} onChange={set('where')} /></Field>
+              {/* CHANGED (send stage): no address to type when the step has a fixed one */}
+              {!fixed && <Field id="f-where" label={t('letter.send_to')}><input id="f-where" value={f.where} onChange={set('where')} /></Field>}
             </div>
             <Field id="f-drug" label={t('letter.drug')}><input id="f-drug" value={f.drug} onChange={set('drug')} /></Field>
             <Field id="f-pres" label={t('letter.prescriber')}><input id="f-pres" value={f.prescriber} onChange={set('prescriber')} /></Field>
           </fieldset>
+          </details>
         </form>
         <div className="paper-wrap">
           <div className="paper-bar">
@@ -1151,6 +1415,109 @@ function LetterBuilder({ f, setF, answers }) {
           <pre className="paper" aria-label={t('letter.preview_aria')}>{text}</pre>
         </div>
       </div>
+      <StageBar page="letter" go={go} />{/* NEW (send stage) */}
+    </main>
+  );
+}
+
+/* =====================================================================
+   NEW (send stage): SEND and AFTER pages, for the step the letter is for
+   ===================================================================== */
+
+const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; } };
+
+// Who gets it, where to find the address, fixed contacts, and the ways to send.
+function SendCard({ step }) {
+  const s = step.send;
+  const contacts = CONTACTS.filter((k) => s[k]);
+  const show = (k) => {
+    if (k === 'portal') return <a href={s.portal} target="_blank" rel="noopener noreferrer">{hostOf(s.portal)}</a>;
+    if (k.startsWith('phone')) return <a href={'tel:' + s[k].replace(/[^\d+]/g, '')}>{s[k]}</a>;
+    return s[k];
+  };
+  if (!s.to && !s.ways.length) return <div className="card"><p>{t('send.missing')}</p></div>;
+  return (
+    <div className="card sendcard">
+      <h3>{t('send.to_title')}</h3>
+      <p className="send-to">{s.to}</p>
+      {s.find_it && <p><b>{t('send.find_it')}</b> {s.find_it}</p>}
+      {contacts.length > 0 && (
+        <div className="contacts">
+          {s.contacts_when && <p className="fine">{t('send.contacts_when', { when: s.contacts_when })}</p>}
+          <dl>{contacts.map((k) => <div key={k}><dt>{t('send.c_' + k)}</dt><dd>{show(k)}</dd></div>)}</dl>
+        </div>
+      )}
+      {s.ways.length > 0 && !contacts.length && <p><b>{t('send.ways_title')}</b> {s.ways.map((w) => t('send.way_' + w)).join(' · ')}</p>}{/* listed only when there are no exact contacts */}
+      {s.ways.includes('email') && <p className="fine">{t('send.email_note')}</p>}
+      {s.tip && <p className="tip">{s.tip}</p>}
+      {s.source && <p className="src">{t('send.source')} <a href={s.source} target="_blank" rel="noopener noreferrer">{hostOf(s.source)}</a></p>}
+    </div>
+  );
+}
+
+function SendPage({ f, answers, go, openLetter }) {
+  const [done, setDone] = useState({});
+  const step = C.steps[f.step];
+  const cov = C.coverages[f.coverage];
+  const stage = stageOf('send') || { include: [], proof: '' };
+  const conds = { ...answers, urgent: f.urgent ? 'yes' : 'no' };
+  const also = step ? step.same_time.filter((x) => C.steps[x.step] && matches(x.only_if, conds)) : [];
+  return (
+    <main className="page">
+      <Stepper page="send" />
+      <h1>{t('send.title')}</h1>
+      {step && <p className="lead">{t('send.lead', { step: step.title, coverage: cov.short })}</p>}
+      {step ? <SendCard step={step} /> : <div className="card"><p>{t('send.missing')}</p></div>}
+      {also.map((x) => (
+        <div key={x.step} className="card also">
+          <h3>{t('send.also_title')}</h3>
+          <p className="send-to">{C.steps[x.step].title}</p>
+          <p>{C.steps[x.step].send.to}</p>
+          {C.steps[x.step].letter && <button className="btn" onClick={() => openLetter({ coverage: f.coverage, step: x.step })}>{t('send.also_write', { step: C.steps[x.step].title })}</button>}
+        </div>
+      ))}
+      <div className="card">
+        <h3>{t('send.include_title')}</h3>
+        <ul className="check">
+          {stage.include.concat(cov ? cov.forms : []).map((c) => (
+            <li key={c}><label><input type="checkbox" checked={!!done[c]} onChange={() => setDone({ ...done, [c]: !done[c] })} /> <span>{c}</span></label></li>
+          ))}
+        </ul>
+      </div>
+      {stage.proof && <div className="card"><h3>{t('send.proof_title')}</h3><p>{stage.proof}</p></div>}
+      <StageBar page="send" go={go} />
+    </main>
+  );
+}
+
+function AfterPage({ f, go, openLetter }) {
+  const step = C.steps[f.step];
+  const cov = C.coverages[f.coverage];
+  const stage = stageOf('after') || {};
+  const at = cov && step ? cov.steps.indexOf(step) : -1;
+  const next = at >= 0 ? cov.steps[at + 1] : null;
+  const writeNext = next && next.letter ? () => openLetter({ coverage: cov.id, step: next.id }) : null;
+  return (
+    <main className="page">
+      <Stepper page="after" />
+      <h1>{t('after.title')}</h1>
+      {step && <div className="card"><h3>{t('after.wait_title')}</h3><p>{t('after.wait', { step: step.title, decide: step.decide })}</p></div>}
+      {stage.if_yes && <div className="card"><h3>{t('after.yes_title')}</h3><p>{stage.if_yes}</p></div>}
+      <div className="card">
+        <h3>{t('after.no_title')}</h3>
+        {next ? (
+          <>
+            <p><Rich text={t('after.next_step', { step: next.title })} /></p>
+            <dl className="mini-dl">
+              <div><dt>{t('after.who')}</dt><dd>{next.who}</dd></div>
+              <div><dt>{t('after.file_within')}</dt><dd>{next.file}</dd></div>
+            </dl>
+            {!next.letter && next.send.to && <p><b>{t('send.to_title')}:</b> {next.send.to}. {next.send.find_it}</p>}
+          </>
+        ) : <p>{t('after.last')}</p>}
+      </div>
+      {stage.if_silent && <div className="card"><h3>{t('after.silent_title')}</h3><p>{stage.if_silent}</p></div>}
+      <StageBar page="after" go={go} nextLabel={writeNext ? t('after.write_next', { step: next.title }) : ''} onNext={writeNext} />
     </main>
   );
 }
@@ -1194,6 +1561,7 @@ function Guide({ id, go, startFinder, openLetter, run }) {
                     {s.same_time.filter((x) => C.steps[x.step]).map((x) => (
                       <span key={x.step} className="step-note">{t('guide.same_time', { step: C.steps[x.step].title, when: condText(x.only_if) })}</span>
                     ))}
+                    {s.send.to && <span className="step-note">{t('guide.send_line', { to: s.send.to })}</span>}{/* NEW (send stage) */}
                     <Buttons list={s.buttons} ctx={{ coverage: p.id, step: s.id }} run={run} small />
                   </div>
                 </td>
@@ -1294,29 +1662,51 @@ function toMermaid(M, view) {
     if (b.action === 'write_letter') return '✉ write_letter' + (str(b.value) ? ': ' + esc(b.value) : '');
     if (b.action === 'find_path') return '▶ find_path' + (b.value ? ' ' + esc(cond(normCond(b.value))) : '');
     if (b.action === 'go') return '→ go: ' + esc(b.value);
+    if (b.action === 'search') return '🔎 search' + (str(b.value) ? ': ' + esc(b.value) : ''); // NEW (home start)
     return '↗ link: ' + esc(b.label);
   });
   const START = () => nid('@start', { kind: 'action', id: 'start' });
   const LETTER = () => nid('@letter', { kind: 'action', id: 'letter' });
+  const SEARCH = () => nid('@search', { kind: 'action', id: 'search' }); // NEW (home start)
   const edges = [];
   const buttonEdges = (from, list) => list.forEach((b) => {
     if (view === 'all' && b.action !== 'go') return; // in the big view these show as lines inside the box
     if (b.action === 'write_letter') edges.push(`${from} -.-> ${LETTER()}`);
     if (b.action === 'find_path') edges.push(`${from} -.-> ${START()}`);
+    if (b.action === 'search') edges.push(`${from} -.-> ${SEARCH()}`); // NEW (home start)
+    if (b.action === 'go' && str(b.value) === 'home') edges.push(`${from} -.-> ${START()}`); // NEW (home start): back to the home page's first question
     if (b.action === 'go' && (M.coverages[str(b.value)] || M.pages[str(b.value)])) edges.push(`${from} -.-> ${M.coverages[str(b.value)] ? covKey(str(b.value)) : pageNode(str(b.value))}`);
   });
   const verify = (x) => VERIFY.test(x.editor_note || '');
   const stepNode = (s) => {
     const id = nid('step:' + s.id, { kind: 'step', id: s.id });
+    // CHANGED (send stage): a send line (how it goes, and whether the address is fixed)
+    const sendLine = s.send.ways.length ? '📮 ' + esc(s.send.ways.join(' · ').replace(/_/g, ' ')) + (s.send.address && !s.send.contacts_when ? ' · fixed address' : '') : '';
     L.push(`  ${id}[${label([`<b>${wrap(s.title)}</b>`, wrap([s.who, s.file].filter(Boolean).join(' · ')), s.here && '★ most readers start here',
-      Object.keys(s.only_if).length && 'only if ' + esc(cond(s.only_if)), ...btnLines(s.buttons), verify(s) && '⚠ VERIFY'])}]:::${verify(s) ? 'verify' : 'step'}`);
+      Object.keys(s.only_if).length && 'only if ' + esc(cond(s.only_if)), ...btnLines(s.buttons), sendLine, verify(s) && '⚠ VERIFY'])}]:::${verify(s) ? 'verify' : 'step'}`);
     return id;
   };
   const pageNode = (pid) => nid('page:' + pid, { kind: 'page', id: pid });
   const covKey = (cid) => nid('cov:' + cid, { kind: 'coverage', id: cid });
 
+  // NEW (send stage): the stage pages after the result, joined by their Next buttons
+  const resultIds = [];
+  const drawStages = () => {
+    const stages = M.stages || [];
+    const at = {};
+    stages.forEach((st) => {
+      if (st.page === 'path') return;
+      at[st.page] = st.page === 'letter' ? LETTER() : nid('stage:' + st.page, { kind: 'stage', id: st.page });
+      if (st.page !== 'letter') L.push(`  ${at[st.page]}([${label([`<b>${esc(st.label)}</b>`, `(${st.page} page)`])}]):::action`);
+    });
+    for (let i = 0; i < stages.length - 1; i++) {
+      const a = stages.at(i), b = stages.at(i + 1);
+      (a.page === 'path' ? resultIds : [at[a.page]]).forEach((from) => { if (from && at[b.page]) edges.push(`${from} ==>|"${esc(a.next || 'Next')}"| ${at[b.page]}`); });
+    }
+    if (at.after && at.letter) edges.push(`${at.after} -.->|"if denied: next step's letter"| ${at.letter}`);
+  };
   const drawFinder = () => {
-    L.push(`  ${START()}(["▶ Path finder starts<br/>(find_path)"]):::action`);
+    L.push(`  ${START()}(["▶ Home page: first question<br/>(path finder · find_path)"]):::action`); // CHANGED (home start)
     if (M.nodes[M.start]) edges.push(`${START()} --> ${nid('node:' + M.start, { kind: 'node', id: M.start })}`);
     Object.values(M.nodes).forEach((n) => {
       const id = nid('node:' + n.id, { kind: 'node', id: n.id });
@@ -1334,13 +1724,24 @@ function toMermaid(M, view) {
           if (!M.nodes[to]) return;
           edges.push(`${id} -->|"${names.join('<br/>')}"| ${nid('node:' + to, { kind: 'node', id: to })}`);
         });
+      } else if (n.type === 'help') { // NEW (home start): a help box; its buttons lead on
+        L.push(`  ${id}[${label([`<b>${wrap(n.title || n.id, 30)}</b>`, `<i>${esc(n.id)}</i>`, '(help box)', ...btnLines(n.buttons), verify(n) && '⚠ VERIFY'])}]:::${verify(n) ? 'verify' : 'page'}`);
+        buttonEdges(id, n.buttons);
       } else {
         L.push(`  ${id}[[${label([`<b>${wrap(fill(n.title || n.id, { coverage_short: '‹coverage›', coverage_name: '‹coverage›', reason_label: '‹reason›' }), 30)}</b>`,
-          'steps · deadline calculator · argument · checklist', ...n.callouts.map((x) => 'callout if ' + esc(cond(x.only_if))), ...btnLines(n.buttons)])}]]:::result`);
+          'steps · deadline calculator · argument', ...n.callouts.map((x) => 'callout if ' + esc(cond(x.only_if))), ...btnLines(n.buttons)])}]]:::result`);
+        resultIds.push(id); // NEW (send stage)
         buttonEdges(id, n.buttons);
         M.order.forEach((cid) => edges.push(`${id} ==>|"coverage = ${esc(cid)}"| ${covKey(cid)}`));
       }
     });
+    // NEW (home start): search, with the hand-picked "Start here" cards from best_bets
+    const bets = M.bestBets || [];
+    if (bets.length) {
+      L.push(`  ${SEARCH()}([${label(['<b>🔎 Search</b>', '(search page · best_bets)', `${bets.length} Start here cards`])}]):::action`);
+      if (bets.some((b) => b.start)) edges.push(`${SEARCH()} -.->|"Start here card"| ${START()}`);
+      bets.filter((b) => b.page && M.pages[b.page]).forEach((b) => edges.push(`${SEARCH()} -.->|"Start here: ${esc(b.words[0])}"| ${pageNode(b.page)}`));
+    }
   };
   const drawCoverage = (cid, inside) => {
     const p = M.coverages[cid];
@@ -1373,6 +1774,7 @@ function toMermaid(M, view) {
 
   if (view === 'finder') {
     drawFinder();
+    drawStages(); // NEW (send stage)
     M.order.forEach((cid) => {
       const p = M.coverages[cid];
       L.push(`  ${covKey(cid)}([${label([`<b>${wrap(p.name, 30)}</b>`, esc(cid) + ' · ' + p.steps.length + ' steps'])}]):::coverage`);
@@ -1383,10 +1785,14 @@ function toMermaid(M, view) {
     drawPages(false);
   } else {
     drawFinder();
+    drawStages(); // NEW (send stage)
     M.order.forEach((cid) => drawCoverage(cid, true));
   }
-  if (ids.has('@letter')) L.push(`  ${LETTER()}(["✉ Letter builder<br/>(write_letter)"]):::action`);
+  // CHANGED (send stage): the letter box carries the letter stage's label
+  const letterStage = (M.stages || []).find((st) => st.page === 'letter');
+  if (ids.has('@letter')) L.push(`  ${LETTER()}([${label([`<b>✉ ${esc(letterStage ? letterStage.label : 'Letter builder')}</b>`, '(letter page · write_letter)'])}]):::action`);
   if (ids.has('@start') && !L.some((l) => l.startsWith(`  ${START()}(`))) L.push(`  ${START()}(["▶ Path finder<br/>(find_path)"]):::action`);
+  if (ids.has('@search') && !L.some((l) => l.startsWith(`  ${SEARCH()}(`))) L.push(`  ${SEARCH()}(["🔎 Search<br/>(search)"]):::action`); // NEW (home start)
   // Boxes an edge points to that this view did not draw (a page a button opens, say) get a plain box.
   const drawn = new Set(L.map((l) => (l.match(/^\s*(?:subgraph\s+)?(n\d+)\b/) || [])[1]).filter(Boolean));
   Object.entries(boxes).filter(([id]) => !drawn.has(id)).forEach(([id, b]) => {
@@ -1426,7 +1832,8 @@ function boxRaw(M, box) {
   if (box.kind === 'coverage') { const { steps, ...rest } = obj(obj(wf.coverages)[box.id]); return { ...rest, steps: Object.keys(obj(steps)) }; }
   if (box.kind === 'page') return obj(wf.pages)[box.id];
   if (box.kind === 'pages') return { pages: Object.keys(obj(wf.pages)) };
-  if (box.kind === 'action') return box.id === 'letter' ? { letter: str(wf.letter) } : { start: wf.start };
+  if (box.kind === 'action') return box.id === 'letter' ? { letter: str(wf.letter) } : box.id === 'search' ? { best_bets: arr(wf.best_bets) } : { start: wf.start }; // CHANGED (home start): search
+  if (box.kind === 'stage') return arr(wf.stages).find((x) => str(obj(x).page) === box.id) || null; // NEW (send stage)
   return null;
 }
 
@@ -1508,7 +1915,12 @@ function FlowchartPage({ files, drafts, setDrafts, onTry, usingDraft }) {
     });
   }, [svg, fit]);
 
-  const lineFor = (box) => lineOf(texts.workflow, box.id); // ids are unique, and start: / letter: / pages: are top-level keys
+  const lineFor = (box) => {
+    // NEW (send stage): a stage is a list item ("- page: send"), found by its page
+    if (box.kind === 'stage') { const m = new RegExp('^\\s*-\\s*page:\\s*' + box.id + '\\b', 'm').exec(texts.workflow); return m ? texts.workflow.slice(0, m.index).split('\n').length : null; }
+    if (box.kind === 'action' && box.id === 'search') return lineOf(texts.workflow, 'best_bets'); // NEW (home start)
+    return lineOf(texts.workflow, box.id); // ids are unique, and start: / letter: / pages: are top-level keys
+  };
   const jump = (file, line, toEnd) => {
     setEditing(true);
     setTab(file);
@@ -1669,7 +2081,8 @@ function App({ files }) {
     else if (b.action === 'find_path') {
       if (b.value != null) startFinder(Object.fromEntries(Object.entries(obj(b.value)).map(([k, v]) => [k, str(v)])));
       else go('find');
-    } else if (b.action === 'go') go((C.coverages[str(b.value)] ? 'guide-' : 'page-') + str(b.value));
+    } else if (b.action === 'go') { if (str(b.value) === 'home') { setAnswers({}); go('home'); } else go((C.coverages[str(b.value)] ? 'guide-' : 'page-') + str(b.value)); } // CHANGED (home start): go: home clears the answers
+    else if (b.action === 'search') { const v = str(b.value).trim(); setQuery(v); setSubmitted(v); go('search'); } // NEW (home start)
   };
   const useContent = (texts, draft) => {
     const r = buildContent(texts);
@@ -1696,9 +2109,11 @@ function App({ files }) {
   if (!C) return <BrokenFiles files={files} />;
 
   let body;
-  if (hash === 'search' && submitted) body = <Results query={submitted} go={go} startFinder={startFinder} openLetter={openLetter} />;
-  else if (hash === 'find') body = <Finder answers={answers} setAnswers={setAnswers} run={run} />;
-  else if (hash === 'letter') body = <LetterBuilder f={letter} setF={setLetter} answers={answers} />;
+  if (hash === 'search') body = <Results query={submitted} setQuery={setQuery} onSearch={onSearch} go={go} startFinder={startFinder} openLetter={openLetter} />; // CHANGED (home start): also before any search
+  else if (hash === 'find') body = <Finder answers={answers} setAnswers={setAnswers} run={run} go={go} openLetter={openLetter} />; // CHANGED (send stage)
+  else if (hash === 'letter') body = <LetterBuilder f={letter} setF={setLetter} answers={answers} go={go} />; // CHANGED (send stage)
+  else if (hash === 'send') body = <SendPage f={letter} answers={answers} go={go} openLetter={openLetter} />; // NEW (send stage)
+  else if (hash === 'after') body = <AfterPage f={letter} go={go} openLetter={openLetter} />; // NEW (send stage)
   else if (hash === 'guides') body = <GuideIndex go={go} />;
   else if (hash.startsWith('guide-')) body = <Guide id={hash.slice(6)} go={go} startFinder={startFinder} openLetter={openLetter} run={run} />;
   else if (hash.startsWith('page-')) body = <InfoPage id={hash.slice(5)} go={go} run={run} />;
@@ -1721,7 +2136,7 @@ function App({ files }) {
           <Footer />
         </div>
       ) : (
-        <Home query={query} setQuery={setQuery} onSearch={onSearch} go={go} />
+        <Home query={query} setQuery={setQuery} onSearch={onSearch} go={go} startFinder={startFinder} />/* CHANGED (home start): startFinder */
       )}
     </>
   );

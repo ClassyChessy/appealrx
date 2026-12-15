@@ -11,17 +11,19 @@
 # =====================================================================
 
 settings:
-  site_title: AppealPath   # Browser tab title
+  site_title: AppealRx   # Browser tab title
   brand_start: appeal   # Logo word, plain part
   brand_end: path   # Logo word, colored part
   last_reviewed: Dec 1, 2026   # Update whenever the rules in workflow.yaml are re-checked
   sample_notice_days_ago: 9   # Sample notice date for the calculator and letter = today minus this many days
   soon_days: 14   # The calculator turns red when this many days or fewer are left
-  stop_words: my the a an to for of is was i and or how do what in on it me   # Search ignores these words
+  stop_words: my the a an to for of is was i and or how do what in on it me not denied denial   # Search ignores these words. CHANGED (home start): not, denied, denial (nearly every search has them)
   deadline_search_words: deadline days how long   # Extra search words for every Deadlines result
   playbook_search_words: letter appeal template   # Extra search words for every letter playbook result
+  results_shown: 3   # NEW (home start) Search results shown before "Show more"
+  tabs_from: 6   # NEW (home start) The All / Guides / ... tabs appear only when a search finds this many results
 
-# Chips under the home page search box
+# CHANGED (home start): common searches, shown on the search page before anything is typed
 popular_searches:
   - Not on formulary
   - Step therapy exception
@@ -36,9 +38,9 @@ sample_letter:
   coverage: partd   # A coverage id from workflow.yaml
   reason: step   # A reason id from workflow.yaml
   urgent: "no"   # yes or no
-  name: Maria Lopez
+  name: John Doe
   memberId: X12345678
-  dob: "1957-04-02"   # Dates as YYYY-MM-DD
+  dob: "1957-12-31"   # Dates as YYYY-MM-DD
   plan: Sample Rx Plan
   where: Fax 555-0142
   ref: CD-2026-118204
@@ -52,7 +54,11 @@ sample_letter:
 # DRAFT: have a health-privacy lawyer review before launch.
 privacy_page:
   - title: The short version
-    text: This site has no accounts, no advertising trackers and no analytics, and it does not save what you type. The path finder and the letter builder run entirely in your browser. Closing the tab erases your answers.
+    # CHANGED (GoatCounter): removed "and no analytics"
+    text: This site has no accounts and no advertising trackers, and it does not save what you type. The path finder and the letter builder run entirely in your browser. Closing the tab erases your answers.
+  # ADDED (GoatCounter): new privacy section
+  - title: Visit counts
+    text: We count visits with GoatCounter, a privacy-focused service that uses no cookies. It records which page of this site was opened, the site that linked here, the browser type, screen size and approximate country. It never receives your answers, your searches or your letter.
   - title: What our hosting provider sees
     text: Like every website, our hosting provider automatically records basic technical details of each visit, such as your IP address, browser type and the page requested, to keep the service secure. We do not use these records to identify you.
   - title: What you type
@@ -65,7 +71,7 @@ privacy_page:
 # Every heading, button label and message, grouped by where it shows.
 text:
   logo:
-    aria: AppealPath home
+    aria: AppealRx home
   search:
     placeholder: Describe your denial, e.g. step therapy Medicare Part D
     aria: Search appeal guides
@@ -77,11 +83,12 @@ text:
     deadline_item: "{step}: {file}"
     playbook_title: "Letter playbook: {label}"
     playbook_snippet: "{show} Model line: “{line}”"
-    crumb_guide: appealpath › guides › {short}
-    crumb_deadline: appealpath › deadlines › {short}
-    crumb_playbook: appealpath › letters › playbooks
-    crumb_topic: appealpath › guides › basics
+    crumb_guide: appealrx › guides › {short}
+    crumb_deadline: appealrx › deadlines › {short}
+    crumb_playbook: appealrx › letters › playbooks
+    crumb_topic: appealrx › guides › basics
   nav:
+    search: Search   # NEW (home start): home page link to the search page
     find: Find my path
     letter: Letter builder
     guides: Guides
@@ -93,8 +100,9 @@ text:
     flowchart_link: Flowchart
   home:
     tagline: Your medicine was denied. Here is exactly what to send, to whom, and by when.
-    find_button: Find my appeal path
-    letter_button: Write my letter
+    # CHANGED (home start): the first question replaced the Find and Letter buttons
+    start_label: "Step {n} of {total}: {label}"
+    search_title: Already know what you need? Search the guides
     popular_aria: Popular searches
   results:
     tab_all: All
@@ -108,10 +116,23 @@ text:
     empty: No guide matches that yet.
     empty_button: Answer 3 questions instead
     panel_button: Get my personal path
+    # NEW (home start): the Start here card, Show more, and the search page before a search
+    start_here: Start here
+    start_letter: Go straight to the letter
+    start_read: Read this first
+    more_one: Show 1 more result
+    more_many: Show {n} more results
+    alt_lead: Not finding it?
+    alt_link: Answer 3 questions instead
+    start_title: Search the guides
+    start_lead: Type words from your denial letter in the search box at the top, or pick a common search.
   finder:
     title: Find your appeal path
     lead: Three questions. Your answers stay on this page.
     change: Change
+    # NEW (home start): the line under the questions
+    alt_lead: Not what you're looking for?
+    alt_link: Search all the guides
   path:
     here: You are probably here
     file_within: File within
@@ -121,6 +142,8 @@ text:
     gather_title: Gather these
     same_time: You can also file **{step}** at the same time.
     needs_answers: Answer the questions above to see your path.
+    # NEW (send stage)
+    more: Good to know and the rules
   calc:
     title: Deadline calculator
     step_label: I am filing
@@ -161,6 +184,10 @@ text:
     urgent_request: expedited {term}
     step: This letter is for
     default_request: review
+    # NEW (send stage)
+    details_summary: Your details for the letter (name, member ID, plan, drug, prescriber)
+    fixed_to: This letter goes to
+    default_to: "{plan}, Appeals Department"
   blank:
     date: "[date]"
     plan: "[Plan name]"
@@ -192,6 +219,8 @@ text:
     rules: "Rules:"
     same_time: "At the same time: {step} ({when})"
     only_if: Only when {when}
+    # NEW (send stage)
+    send_line: "Send to: {to}"
   privacy:
     title: Privacy
     updated: Last updated {date}
@@ -203,7 +232,61 @@ text:
     write_letter: Write my letter
     find_path: Find my appeal path
     go: "{title}"
+    go_home: Back to the home page   # NEW (home start): the wording of a go: home button
+    search: Search the guides   # NEW (home start)
   cond:
     item: "{key} is {values}"
     or: " or "
     and: "; "
+  # NEW (send stage): the stage bar, the Send page and the After page
+  stage:
+    aria: Your appeal plan
+    of: "Step {n} of {total}"
+    back: Back
+    locked: Answer the questions above to go on.
+  send:
+    title: Send your letter
+    lead: "For: {step} ({coverage})"
+    to_title: Send it to
+    find_it: "Where to find the address:"
+    contacts_when: "If {when}:"
+    ways_title: "Ways to send:"
+    include_title: Put these in the envelope or fax
+    proof_title: Keep proof
+    also_title: "Urgent: file this at the same time"
+    also_write: "Write the letter for {step}"
+    source: "Where these contacts come from:"
+    missing: Your notice says where to send this.
+    email_note: Ordinary email is not secure. A fax or the online portal is safer for medical records.
+    c_address: Mail
+    c_courier: Tracked mail (FedEx, UPS)
+    c_fax: Fax
+    c_fax_urgent: Fax, urgent requests only
+    c_phone: Phone
+    c_phone_urgent: Phone, urgent requests only
+    c_email: Email
+    c_portal: Online
+    way_fax: fax
+    way_mail: mail
+    way_courier: tracked mail
+    way_portal: online portal
+    way_phone: phone
+    way_phone_urgent: phone if urgent
+    way_fax_urgent: fax if urgent
+    way_email: email
+    way_prescriber: your prescriber's office sends it
+    way_automatic: sent for you automatically
+    way_follow_notice: as your notice instructs
+    way_lawyer: with a lawyer
+  after:
+    title: After you send
+    wait_title: When to expect an answer
+    wait: "{step}: {decide}"
+    yes_title: If they say yes
+    no_title: If they say no
+    next_step: "Your next step is **{step}**."
+    who: Decided by
+    file_within: File within
+    write_next: "Next: write the letter for {step}"
+    last: This is the last step listed here. A lawyer or a legal aid office can tell you about further options.
+    silent_title: If you hear nothing

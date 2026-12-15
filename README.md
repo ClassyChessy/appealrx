@@ -1,4 +1,4 @@
-# AppealPath
+# AppealRx Path
 
 A plain-language guide to appealing a denied medicine: which process applies, what to send, to whom, and by when. Built using Claude Opus 5.5. 
 
@@ -34,15 +34,21 @@ coverages:
         same_time_as:
           - step: aca_external
             only_if: {urgent: "yes"}    # shown as "file at the same time" when urgent
+        where_to_send:                  # shown on the Send page
+          to: Your plan's appeals department
+          find_it: Your denial letter, in the part that explains how to appeal.
+          ways: [fax, mail, portal]
 ```
 
 | Section | What it holds |
 | --- | --- |
-| `start` | The first question of the path finder. |
-| `path_finder` | Questions (`type: question`) and the result page they lead to (`type: result`). A question's `next:` is where every choice goes unless a choice has its own `next:`. A choice's `set:` is the answer it records. |
-| `coverages` | One block per kind of coverage, with `steps`, `good_to_know`, `forms` and `sources`. |
+| `start` | The first question of the path finder. It is also the main thing on the home page: picking an answer there opens the path finder with that answer filled in. |
+| `path_finder` | Questions (`type: question`), the result page they lead to (`type: result`), and help boxes (`type: help`: a `title:`, some `text:` and `buttons:`, used by "Not sure" and "Something else" on the first question). A question's `next:` is where every choice goes unless a choice has its own `next:`. A choice's `set:` is the answer it records. |
+| `stages` | The reader's plan, in order: Find your path, Write your letter, Send it, After you send. Each stage page shows these as numbered steps at the top, with Back and Next buttons pinned to the bottom of the screen. Each stage's `next:` is its Next button's wording; the Send stage holds the checklist (`include:`) and the proof advice (`proof:`); the After stage holds `if_yes:` and `if_silent:`. |
+| `coverages` | One block per kind of coverage, with `steps`, `good_to_know`, `forms` and `sources`. Each step has a `where_to_send:` block: who gets it (`to`), where the reader finds the address (`find_it`), the `ways` it can be sent, and, only when they are the same for everyone, the exact contacts (`address`, `fax`, `portal`, …). `letter_to:` and `reviewer: true` address the letter to an outside reviewer instead of the plan. The comment above `coverages:` lists every field. |
 | `reasons` | Denial reasons: the `argument` shown on the result page and the `letter_line` used as point 1 of the letter. |
 | `pages` | Short info pages that search can open. |
+| `best_bets` | The hand-picked "Start here" card at the top of search results. Each bet lists the `words:` that trigger it and either `start:` (answers to fill into the path finder, `{}` for none) or `page:` (an info page), with an optional `title:` and `why:`. When several match, the longest phrase wins. Leave out searches that could mean two things. |
 | `letter` | The appeal letter, written out the way it prints. |
 
 ### Buttons: the actions the site knows how to do
@@ -56,6 +62,8 @@ Put any of these in a `buttons:` list. Add `label: ...` on the next line to chan
 | `- find_path` | Opens the path finder, keeping any answers so far. |
 | `- find_path: {coverage: aca}` | Opens the path finder with those answers already filled in. |
 | `- go: urgent` | Opens the info page or coverage guide with that id. |
+| `- go: home` | Opens the home page and clears the path finder's answers. Used by the help boxes. |
+| `- search: ""` | Opens the search page, empty. `- search: step therapy` opens it with those words searched. |
 | `- link: https://...` | Opens an outside page. Needs a `label:`. |
 
 These are the only actions; anything new the site should *do* needs code. Anything new it should *say*, ask or offer does not.
@@ -95,43 +103,3 @@ and in `your_path`, a callout only for that case:
       - only_if: {reason: offlabel, child: "yes"}
         text: "**Off-label use in a child:** attach the pediatric studies and the compendium listing."
 ```
-
-### Editing tips
-
-- Indent with spaces, two per level. Never tabs.
-- Text that contains a colon followed by a space, or starts with a symbol such as `*` or `{`, must be in `"double quotes"`.
-- Ids must be unique and use only letters, numbers, `_` and `-`.
-- `editor_note:` is for you. The site never shows it; boxes whose note says VERIFY are colored on the flowchart page.
-- `**double asterisks**` make words bold where the site allows it. Words in `{curly braces}` are filled in by the site; keep them when you reword.
-
-## Two ways to edit
-
-**On GitHub (quickest for small changes).** Open `workflow.yaml` in the repository, click the pencil icon, edit, and commit. The site and its flowchart page update within a minute or two of the commit.
-
-**On the flowchart page (best for checking a change before it goes live).** Open the site at `#flowchart` (the "Flowchart" link at the bottom of every page).
-
-1. Click any box to see everything in it and its line number.
-2. Click **Edit this box** to jump to its lines in the editor. The chart redraws as you type, and any mistake is listed with its line number.
-3. Click **Try these edits on the site** to use the whole site with your edits. A blue bar shows you are trying edits; "Show the saved version" switches back.
-4. Click **Download workflow.yaml**, then replace the file in the repository (Add file → Upload files, or the pencil icon and paste).
-
-Edits on the flowchart page live only in that browser tab until you download them. The page warns you before closing a tab with unsaved edits.
-
-**Mistakes.** If a file has a problem the site can work around (a step with a word in `days:`, a button pointing at an id that does not exist), the site still loads and shows a yellow bar; the flowchart page lists each problem with its line. If a file cannot be read at all (usually an indentation or quoting mistake), the site shows the file name, the line and the reason, and links to the flowchart page.
-
-## Previewing on your computer
-
-Browsers will not load the YAML files when `index.html` is opened by double-clicking. Start a small local server in this folder instead:
-
-```
-python3 -m http.server 8000
-```
-
-then open http://localhost:8000 (and http://localhost:8000/#flowchart for the flowchart). On Windows, use `py -m http.server 8000`. Stop it with Ctrl+C.
-
-## Notes
-
-- The page translates its own code in the browser (Babel), which adds about a second to the first load on phones. A one-command build step can remove that before a public launch. Mermaid (2.7 MB) loads only on the flowchart page.
-- The flowchart page is public on the deployed site, like the YAML files themselves in a public repository. Edits made there stay in the visitor's own browser and change nothing on the site.
-- No license file is included, so default copyright applies: others may view the code on GitHub but may not reuse it. Add a LICENSE file if you want that to change.
-- Never commit API keys or patient information. If a secret is ever committed, treat it as exposed even after deleting it.

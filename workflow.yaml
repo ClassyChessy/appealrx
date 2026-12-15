@@ -1,5 +1,5 @@
 # =====================================================================
-# workflow.yaml: the AppealPath flowchart
+# workflow.yaml: the AppealRx flowchart
 #
 # The site AND its flowchart page (index.html#flowchart) are both drawn
 # from this file. Change a box here and both change.
@@ -11,6 +11,7 @@
 #                 (step 1, if denied -> step 2, ...)
 #   reasons       denial reasons: the argument and the letter line for each
 #   pages         short info pages that search can open
+#   best_bets     NEW (home start) the hand-picked "Start here" card for common searches
 #   letter        the appeal letter, written out the way it prints
 #
 # BUTTONS: the actions the site knows how to do. Put them in a  buttons:  list.
@@ -20,6 +21,9 @@
 #   - find_path                       path finder, keeping any answers so far
 #   - find_path: {coverage: aca}      path finder starting with these answers
 #   - go: urgent                      opens the page or coverage guide with that id
+#   - go: home                        NEW (home start) the home page, path finder answers cleared
+#   - search: ""                      NEW (home start) the search page, empty
+#   - search: step therapy            the search page, with these words searched
 #   - link: https://example.org       opens an outside page (needs a label)
 #     label: Example form
 #   Any button can take  label: ...  on the next line to change its wording.
@@ -49,13 +53,16 @@ start: q_coverage
 # its own  next:.  A choice's  set:  is the answer it records.
 # For coverage and reason choices, the label comes from that coverage or
 # reason unless you give the choice its own  label:.
+# NEW (home start): the first question (start:) is also shown on the home
+# page. A box with  type: help  shows a title, some text and buttons, for
+# answers like "Not sure" that need a hand before the reader can go on.
 # ---------------------------------------------------------------------
 path_finder:
 
   q_coverage:
     type: question
     ask: Who covers this medicine?
-    hint: "Not sure? Check your insurance card and the top of your denial letter. Job-based plans: HR can tell you if the plan is self-funded."
+    # CHANGED (home start): the hint's advice moved into the "Not sure" help box (help_coverage)
     next: q_reason
     choices:
       - set: {coverage: aca}
@@ -64,6 +71,15 @@ path_finder:
       - set: {coverage: mab}
       - set: {coverage: origb}
       - set: {coverage: medicaid}
+      # NEW (home start): for readers who don't know, or whose coverage isn't listed
+      - label: Not sure
+        detail: See how to check
+        set: {help: coverage}
+        next: help_coverage
+      - label: Something else
+        detail: VA, TRICARE, Indian Health Service, or another plan
+        set: {help: other}
+        next: help_other
 
   q_reason:
     type: question
@@ -92,23 +108,125 @@ path_finder:
         set: {urgent: "no"}
 
   your_path:
-    type: result     # shows the steps for the chosen coverage, a deadline calculator,
-                     # the argument for the chosen reason, and what to gather
+    type: result     # shows the steps for the chosen coverage, a deadline calculator
+                     # and the argument for the chosen reason
+                     # CHANGED (send stage): what to gather now shows on the Send page (stages: below)
     title: "Your path: {coverage_short}, {reason_label}"
     callouts:        # boxes shown at the top when their only_if matches
       - only_if: {urgent: "yes"}
         text: "**Ask for an expedited decision at every step.** Call the number on your denial letter today, say the word \"expedited,\" and ask your prescriber to state that waiting could seriously harm your health. Most fast decisions come within 24 to 72 hours."
-    gather:          # plus the forms of the chosen coverage
+
+  # NEW (home start): help boxes for the last two answers to the first question
+  help_coverage:
+    type: help
+    title: How to tell who covers your medicine
+    text: |
+      **Check the top of your denial letter.** It names the plan or office that made the decision. Find that name on one of your insurance cards.
+
+      **Call the member services number on the back of the card** and ask: "Is this a Medicare plan, a Medicaid plan, a Marketplace plan, or a plan through my job?"
+
+      **Insurance through a job?** Ask HR whether the plan is "fully insured" or "self-funded." That decides which appeal rules apply.
+    buttons:
+      - go: home        # back to the home page and its first question
+      - search: ""
+        label: Search the guides instead
+
+  help_other:
+    type: help
+    title: AppealRx doesn't cover this yet
+    text: |
+      AppealRx covers six kinds of coverage so far. VA health care, TRICARE, the Indian Health Service, plans for federal employees, and plans from outside the U.S. have their own appeal rules that are not written up here yet.
+
+      **Start with your denial letter.** It should explain how to appeal and by when. Call the phone number on it and ask for the appeal steps in writing.
+
+      The guides on urgent requests, documents and sending an appeal apply to most plans. If you would like to help add an unaddressed path, go to https://github.com/ClassyChessy/appealrx and branch / send a message to the site maintainers.
+    buttons:
+      - go: home        # back to the home page and its first question
+      - search: ""
+        label: Search the guides instead
+
+# ---------------------------------------------------------------------
+# NEW (send stage): STAGES, the reader's plan in order. Each stage page
+# shows these as a bar at the top, with Back and Next buttons at the bottom.
+#   page:    which page the stage shows (fixed in the code): path, letter, send, after
+#   label:   its name in the bar
+#   next:    the wording of its Next button (the last stage has none)
+# ---------------------------------------------------------------------
+stages:
+  - page: path
+    label: Find your path
+    next: "Next: write your letter"
+  - page: letter
+    label: Write your letter
+    next: "Next: send it"
+  - page: send
+    label: Send it
+    next: "Next: after you send"
+    include:       # the Send page checklist, followed by the chosen coverage's forms
+      - Your letter, signed and dated
       - Denial letter (keep the envelope date)
       - Insurance card, front and back
       - Letter of medical necessity from your prescriber
       - Recent office notes and test results
       - List of drugs you tried, with dates and what happened
       - Plan criteria for this drug (ask the plan)
-      - "Proof you sent it: fax confirmation or receipt"
-    buttons:
-      - write_letter:
-        label: Write my letter with this
+    proof: Keep the fax confirmation page or tracking number, and a copy of everything you sent. A few days later, call and ask whether it arrived. Write down the date and the name of the person you spoke to.
+  - page: after
+    label: After you send
+    if_yes: Keep the approval letter. Ask how long the approval lasts and when it will need renewing.
+    if_silent: Call the number on your notice and ask for the status. Write down the date and the name of the person you spoke to.
+
+# ---------------------------------------------------------------------
+# NEW (home start): BEST BETS, the "Start here" card at the top of search.
+# Picked by hand, so the card is never a guess. A search that contains one
+# of the  words:  shows the card; when several match, the longest phrase
+# wins, then the first listed. Each bet has ONE of:
+#   start:   answers to fill into the path finder ({} for none). The card's
+#            main button opens the path finder with them.
+#   page:    an info page id. The card opens that page.
+#   title:   the card's heading (default: the coverage, reason or page title;
+#            needed when start: fills in no coverage or reason)
+#   why:     one line under the heading (optional)
+# Leave a search out when it could mean two things: no card beats a wrong one.
+# ---------------------------------------------------------------------
+best_bets:
+  - words: [medicare part d, part d, medicare drug plan]
+    start: {coverage: partd}
+  - words: [medicare advantage]
+    start: {}
+    title: "Medicare Advantage: pharmacy drug or clinic drug?"
+    why: Drugs from a pharmacy follow the Part D steps. Drugs your clinic gives you follow the Medicare Advantage steps. Three questions sort out which is yours.
+  - words: [original medicare]
+    start: {coverage: origb}
+  - words: [medicaid, chip, fair hearing]
+    start: {coverage: medicaid}
+  - words: [marketplace, healthcare.gov, obamacare, affordable care act]
+    start: {coverage: aca}
+  - words: [self-funded, self funded, erisa]
+    start: {coverage: erisa}
+  - words: [employer, job-based, job based, through my job, through work]
+    start: {}
+    title: Insurance through a job
+    why: Whether the plan is fully insured or self-funded decides the appeal rules. HR can tell you; three questions show your path.
+  - words: [external review, independent review]
+    start: {}
+    title: External review
+    why: Your coverage decides who runs the review and how long you have to ask. Three questions show yours.
+  - words: [formulary, drug list]
+    start: {reason: formulary}
+  - words: [step therapy, fail first]
+    start: {reason: step}
+  - words: [prior authorization, prior auth, preauthorization, pre-authorization]
+    start: {reason: pa}
+  - words: [quantity limit]
+    start: {reason: qty}
+  - words: [off-label, off label]
+    start: {reason: offlabel}
+  - words: [urgent, expedited]
+    page: urgent
+    why: If waiting could seriously harm your health, ask for a fast decision at every step.
+  - words: [representative, on behalf, cms-1696]
+    page: rep
 
 # ---------------------------------------------------------------------
 # COVERAGES
@@ -116,6 +234,18 @@ path_finder:
 #   here: true            "You are probably here" (most readers arrive at this step)
 #   days: / months:       the filing deadline the calculator uses (leave out if none)
 #   same_time_as:         steps that can be filed at the same time as this one
+#   where_to_send:        NEW (send stage) who gets it and how, shown on the Send page:
+#       to                who receives it
+#       find_it           where the reader finds the address (usually a line on their notice)
+#       ways              fax, mail, courier, portal, phone, phone_urgent, fax_urgent, email,
+#                         prescriber, automatic, follow_notice, lawyer
+#       address, courier, fax, fax_urgent, phone, phone_urgent, email, portal
+#                         contacts that are the same for everyone (leave out when they are not)
+#       contacts_when     the case the contacts apply to, if not every case
+#       letter_to         who the letter is addressed to (default: "{plan}, Appeals Department")
+#       reviewer: true    an outside reviewer decides, so the letter asks for a review
+#                         instead of asking the plan to reverse itself
+#       tip, source       one extra line, and where the contacts come from
 # ---------------------------------------------------------------------
 coverages:
 
@@ -131,6 +261,12 @@ coverages:
         who: Your plan
         file_within: Any time
         decision: 72 hours, or 24 hours if urgent
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: Your plan
+          find_it: The denial or pharmacy notice. The member services number on your insurance card can tell you where exception requests go.
+          ways: [prescriber, fax, portal]
+          tip: Your prescriber's office usually sends this, with a statement supporting the exception.
         editor_note: 45 CFR 156.122(c) covers individual and small-group plans. VERIFY for large-group and self-funded plans.
       aca_internal:
         title: Internal appeal
@@ -139,6 +275,12 @@ coverages:
         file_within: 180 days
         days: 180
         decision: 30 days before you get the drug; 72 hours if urgent
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: Your plan's appeals department
+          find_it: Your denial letter, in the part that explains how to appeal. The law requires it to describe the plan's appeal steps.
+          ways: [fax, mail, portal]
+          tip: If the letter lists several addresses, use the one for appeals, not the one for claims.
         buttons:
           - write_letter: internal appeal
         same_time_as:
@@ -150,6 +292,25 @@ coverages:
         file_within: 4 months
         months: 4
         decision: 45 days; 72 hours if urgent. Binding on the plan.
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: An independent reviewer. Your plan's final denial names it.
+          letter_to: External Review
+          reviewer: true
+          find_it: Your plan's final denial says whether your plan uses the federal process or your state's, and includes the request form.
+          ways: [portal, fax, mail, email, phone_urgent]
+          contacts_when: your plan uses the federal process (Maximus Federal Services)
+          portal: https://externalappeal.cms.gov/ferpportal
+          fax: "1-888-866-6190"
+          email: ferp@maximus.com
+          phone_urgent: "1-888-866-6205"
+          address: HHS Federal External Review Request, MAXIMUS Federal Services, 3750 Monroe Avenue, Suite 705, Pittsford, NY 14534
+          tip: "Texas state-regulated plans: fill out form LHL009 and send it to the company that denied you, not to the Texas Department of Insurance."
+          source: https://www.cms.gov/cciio/programs-and-initiatives/consumer-support-and-information/csg-ext-appeals-facts
+          editor_note: VERIFY the Maximus contacts each January against the CMS page and the federal request form.
+        # NEW (send stage): a letter for this step, addressed to the reviewer
+        buttons:
+          - write_letter: external review
     good_to_know:
       - Urgent? You can ask for external review at the same time as the internal appeal.
       - Ask the plan for a free copy of your claim file and the criteria it used.
@@ -176,6 +337,12 @@ coverages:
         who: Your plan
         file_within: Per plan rules
         decision: Per plan rules
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: Your plan
+          find_it: The denial or pharmacy notice. The member services number on your insurance card can tell you where exception requests go.
+          ways: [prescriber, fax, portal]
+          tip: Your prescriber's office usually sends this, with a statement supporting the exception.
       erisa_internal:
         title: Internal appeal
         here: true
@@ -183,6 +350,12 @@ coverages:
         file_within: At least 180 days
         days: 180
         decision: 30 days before you get the drug
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: Your plan's appeals department (the claims administrator named on your card)
+          find_it: Your denial letter, in the part that explains how to appeal, and your Summary Plan Description.
+          ways: [fax, mail, portal]
+          tip: Ask in writing for your claim file at the same time; the plan must send it free of charge.
         buttons:
           - write_letter: internal appeal
       erisa_external:
@@ -191,11 +364,27 @@ coverages:
         file_within: 4 months
         months: 4
         decision: 45 days; 72 hours if urgent
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: An independent review organization, through your plan
+          letter_to: External Review
+          reviewer: true
+          find_it: Your plan's final denial explains how to ask for external review and where to send the request.
+          ways: [follow_notice, fax, mail]
+          tip: Some older "grandfathered" plans don't offer external review. The final denial says whether yours does.
+        # NEW (send stage): a letter for this step, addressed to the reviewer
+        buttons:
+          - write_letter: external review
       erisa_lawsuit:
         title: Lawsuit under ERISA
         who: Federal court
         file_within: Check plan documents
         decision: Court schedule
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: Federal court
+          find_it: Your Summary Plan Description and final denial list any deadline for filing suit.
+          ways: [lawyer]
         editor_note: Deadline depends on plan documents and state law.
     good_to_know:
       - State insurance departments usually cannot help with self-funded plans. The U.S. Department of Labor oversees them.
@@ -219,6 +408,12 @@ coverages:
         who: Your drug plan
         file_within: Any time
         decision: 72 hours, or 24 hours if urgent (after the prescriber statement arrives)
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: Your drug plan
+          find_it: The pharmacy notice, your member card, or your plan's website. CMS also publishes a list of every plan's contacts.
+          ways: [phone, fax, mail, prescriber]
+          tip: For an exception, your prescriber must send a supporting statement. You can start the request by phone, by letter, or with the Model Coverage Determination Request form.
       partd_redetermination:
         title: Redetermination
         here: true
@@ -226,6 +421,13 @@ coverages:
         file_within: 65 days
         days: 65
         decision: 7 days; 72 hours if urgent
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: Your drug plan's appeals department
+          find_it: Your Notice of Denial of Medicare Prescription Drug Coverage, in the section on how to appeal.
+          ways: [mail, fax, portal, phone_urgent]
+          tip: Standard requests must be in writing unless your plan accepts calls. Urgent (expedited) requests can be made by phone.
+          source: https://www.cms.gov/medicare/appeals-grievances/prescription-drug/redetermination-part-d-plan-sponsor
         buttons:
           - write_letter: redetermination
         editor_note: CMS 2026 flowchart says 65 days; some Medicare.gov pages still say 60. VERIFY at launch.
@@ -235,6 +437,22 @@ coverages:
         file_within: 65 days
         days: 65
         decision: 7 days; 72 hours if urgent
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: C2C Innovative Solutions, Medicare's independent reviewer for drug plans
+          letter_to: C2C Innovative Solutions, Inc., Part D Drug Reconsiderations
+          reviewer: true
+          find_it: Your plan's redetermination notice should come with a Request for Reconsideration form that lists C2C's fax numbers. Use that form if you have it.
+          ways: [portal, mail, courier, fax]
+          portal: https://www.c2cinc.com/Appellant-Signup
+          address: C2C Innovative Solutions, Inc., Part D Drug Reconsiderations, P.O. Box 44166, Jacksonville, FL 32231-4166
+          courier: C2C Innovative Solutions, Inc., Part D QIC, 301 W. Bay St., Suite 1110, Jacksonville, FL 32202
+          tip: Requests must be in writing; a fax counts.
+          source: https://www.cms.gov/medicare/appeals-grievances/prescription-drug/reconsiderations
+          editor_note: VERIFY each January. The CMS page lists no fax number; the fax numbers are on the form plans send.
+        # NEW (send stage): a letter for this step, addressed to the reviewer
+        buttons:
+          - write_letter: reconsideration
         editor_note: CMS IRE page says 65 days. VERIFY at launch.
       partd_hearing:
         title: Hearing with a judge
@@ -242,6 +460,18 @@ coverages:
         file_within: 60 days; $200 or more at stake
         days: 60
         decision: 90 days; 10 days if urgent
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: OMHA, the Office of Medicare Hearings and Appeals
+          find_it: "The last page of C2C's decision letter: Important Information About Your Appeal Rights."
+          ways: [mail, portal, phone_urgent, fax_urgent]
+          address: "OMHA Central Operations, Attn: Beneficiary Mail Stop, 1001 Lakeside Ave., Suite 930, Cleveland, OH 44114-1158"
+          phone_urgent: "(866) 941-7012"
+          fax_urgent: "(216) 615-4116"
+          portal: https://www.hhs.gov/about/agencies/omha/filing-an-appeal/forms/index.html
+          tip: "Use form OMHA-100. Mail urgent (expedited) requests to the same address, Attn: Expedited Part D Appeal, or call or fax."
+          source: https://www.hhs.gov/about/agencies/omha/filing-an-appeal/faqs/requesting-an-alj-hearing
+          editor_note: VERIFY each January against the OMHA FAQ.
         editor_note: $200 is the 2026 amount; update every January.
       partd_council:
         title: Appeals Council review
@@ -249,12 +479,22 @@ coverages:
         file_within: 60 days
         days: 60
         decision: 10 days if urgent
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: The Medicare Appeals Council
+          find_it: The judge's (ALJ) decision letter explains how and where to ask for Council review.
+          ways: [follow_notice]
       partd_court:
         title: Federal court
         who: U.S. District Court
         file_within: 60 days; $1,960 or more at stake
         days: 60
         decision: Court schedule
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: Federal district court
+          find_it: The Council's decision explains your right to go to court and the deadline.
+          ways: [lawyer]
         editor_note: $1,960 is the 2026 amount; update every January.
     good_to_know:
       - Exceptions need a supporting statement from the prescriber. The clock starts when the plan receives it.
@@ -283,6 +523,12 @@ coverages:
         who: Your plan
         file_within: Any time
         decision: 72 hours; 24 hours if urgent
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: Your Medicare Advantage plan
+          find_it: Your member card or plan website lists the prior-authorization contact.
+          ways: [prescriber, phone, fax]
+          tip: Your prescriber's office usually starts this.
       mab_reconsideration:
         title: Plan reconsideration
         here: true
@@ -290,6 +536,12 @@ coverages:
         file_within: 65 days
         days: 65
         decision: 7 days; 72 hours if urgent
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: Your plan's appeals department
+          find_it: Your plan's Notice of Denial of Medical Coverage, in the section on how to appeal.
+          ways: [mail, fax, portal, phone_urgent]
+          tip: Urgent (expedited) requests can be made by phone.
         buttons:
           - write_letter: reconsideration
       mab_ire:
@@ -297,12 +549,25 @@ coverages:
         who: Independent Review Entity
         file_within: Automatic if the plan says no
         decision: 7 days; 72 hours if urgent
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: C2C Innovative Solutions, Medicare's independent reviewer for Medicare Advantage
+          find_it: You don't send anything. If your plan keeps its denial, it must send your case to the reviewer itself.
+          ways: [automatic]
+          tip: C2C took over this review from Maximus on May 1, 2026.
+          source: https://www.cms.gov/medicare/appeals-and-grievances/mmcag/ire
       mab_hearing:
         title: Hearing with a judge
         who: Office of Medicare Hearings and Appeals
         file_within: 60 days; $200 or more at stake
         days: 60
         decision: Varies
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: C2C Innovative Solutions, which passes it to the judge (ALJ)
+          find_it: The ALJ Hearing Request Form that comes with the reviewer's decision. Mail it to the C2C address printed in that letter.
+          ways: [mail]
+          source: https://www.hhs.gov/about/agencies/omha/filing-an-appeal/faqs/requesting-an-alj-hearing
         editor_note: VERIFY the ALJ decision time for Medicare Advantage Part B drug cases.
     good_to_know:
       - Plans may require step therapy for clinic drugs, but only for new starts, not if you already get the drug.
@@ -327,6 +592,13 @@ coverages:
         file_within: 120 days from the Medicare Summary Notice
         days: 120
         decision: 60 days
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: The Medicare claims contractor (MAC) that processed the claim
+          find_it: "Your Medicare Summary Notice (MSN): the address is in the Appeals Information section, on the last page."
+          ways: [mail]
+          tip: Use the Redetermination Request Form, or send a letter with your name, Medicare number and the item you disagree with.
+          source: https://www.medicare.gov/claims-appeals/file-an-appeal/appeals-level-1-company-handling-medicare-claims-redetermination
         buttons:
           - write_letter: redetermination
       origb_reconsideration:
@@ -335,12 +607,28 @@ coverages:
         file_within: 180 days
         days: 180
         decision: 60 days
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: The Qualified Independent Contractor (QIC) named on your redetermination notice
+          find_it: Your Medicare Redetermination Notice names the QIC and its address.
+          ways: [mail, follow_notice]
+          tip: Send a copy of the redetermination notice with your request.
       origb_hearing:
         title: Hearing with a judge
         who: Office of Medicare Hearings and Appeals
         file_within: 60 days; $200 or more at stake
         days: 60
         decision: 90 days
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: OMHA, the Office of Medicare Hearings and Appeals
+          find_it: The QIC's decision letter, in its appeal instructions.
+          ways: [mail, portal]
+          address: "OMHA Central Operations, Attn: Beneficiary Mail Stop, 1001 Lakeside Ave., Suite 930, Cleveland, OH 44114-1158"
+          portal: https://www.hhs.gov/about/agencies/omha/filing-an-appeal/forms/index.html
+          tip: Use form OMHA-100, and send a copy to anyone else who got the QIC's decision.
+          source: https://www.hhs.gov/about/agencies/omha/filing-an-appeal/coverage-and-claims-appeals/request-an-alj-hearing/index.html
+          editor_note: VERIFY each January.
     good_to_know:
       - The Medicare Summary Notice itself can be used to request the first appeal.
     forms:
@@ -362,6 +650,11 @@ coverages:
         who: Medicaid or your Medicaid plan
         file_within: Any time
         decision: 24 hours for outpatient drugs; a 72-hour emergency supply must be allowed
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: Your Medicaid plan, or the state program if you have no plan
+          find_it: Your prescriber's office submits this.
+          ways: [prescriber]
       medicaid_appeal:
         title: Plan appeal
         here: true
@@ -369,6 +662,13 @@ coverages:
         file_within: 60 days
         days: 60
         decision: 30 days; 72 hours if urgent
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: Your Medicaid health plan
+          find_it: The denial notice, in the section on how to appeal. It must explain how.
+          ways: [phone, mail, fax]
+          tip: You can appeal by phone or in writing. If you call, send a letter too, so there is a record.
+          source: https://www.law.cornell.edu/cfr/text/42/438.402
         buttons:
           - write_letter: appeal
         editor_note: 42 CFR 438.408. VERIFY.
@@ -378,6 +678,14 @@ coverages:
         file_within: 90 to 120 days (state sets it)
         days: 90
         decision: Set by state
+        # NEW (send stage): where this step goes and how
+        where_to_send:
+          to: The state fair hearing office (in Texas, HHSC)
+          find_it: "In Texas, contact your health plan as your notice explains; the plan sends the request to the state. In other states, your notice says where."
+          ways: [phone, mail, follow_notice]
+          tip: In Texas you can ask out loud or in writing.
+          source: https://fhb.hhs.texas.gov/node/314891
+          editor_note: Texas rule from the HHSC handbook. VERIFY for other states.
         editor_note: States set 90 to 120 days; the calculator uses 90, the shortest. Add state values later.
     good_to_know:
       - If your plan misses its own deadline, you can go straight to a fair hearing.
@@ -500,15 +808,19 @@ pages:
 #                   drug_short, prescriber, reason_quote, point1,
 #                   why_urgent, signature_name, phone
 #   {request}       comes from the step's  write_letter:  wording
+#   {to}            NEW (send stage) the step's letter_to:, or "{plan}, Appeals Department"
+#   {send_to}       the step's fixed address, or what the reader typed
+#   {if reviewer=yes} ... {end}    lines only for letters to an outside reviewer
 #   {if urgent=yes} ... {end}       lines only for urgent letters
 #   {if coverage=aca,erisa} ... {end}  lines only for those coverages
+#   {if coverage=aca,erisa reviewer=no}  both must hold
 #   Conditions can test coverage, reason, urgent, step, or any answer.
 # ---------------------------------------------------------------------
 letter_editor_note: Model wording; review before launch.
 letter: |
   {today}
 
-  {plan}, Appeals Department
+  {to}
   {send_to}
 
   RE: Request for {request}
@@ -517,7 +829,12 @@ letter: |
   Medication: {drug}
   Prescriber: {prescriber}
 
+  {if reviewer=no}
   I am asking you to review and reverse your {denial_date} decision denying coverage of {drug_short}. Your notice gives the reason as: "{reason_quote}". I disagree for these reasons:
+  {end}
+  {if reviewer=yes}
+  I am asking for an independent review of {plan}'s {denial_date} decision denying coverage of {drug_short}. The plan gave the reason as: "{reason_quote}". I disagree for these reasons:
+  {end}
 
   1. {point1}
   2. My prescriber’s enclosed letter explains why I need this medicine and why the covered alternatives are not appropriate for me.
@@ -526,7 +843,7 @@ letter: |
 
   Waiting the standard time could seriously harm my health because {why_urgent}. Please decide this as an expedited request.
   {end}
-  {if coverage=aca,erisa}
+  {if coverage=aca,erisa reviewer=no}
 
   Please also send me, free of charge, a copy of my claim file and the criteria used to make this decision.
   {end}
