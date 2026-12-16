@@ -39,18 +39,19 @@
    LAYOUT  home is one centred column; inner pages put a slim search bar on top, content left, helpers right; phones stack */
 
 :root{color-scheme:light dark;
-  --bg:light-dark(#ffffff,#131517);
+  --bg:light-dark(#fbf7ee,#131517); /* CHANGED (light mode): cream, was #ffffff */
   --ink:light-dark(#1f2328,#e8eaed);
-  --muted:light-dark(#5f6368,#a0a6ad);
-  --line:light-dark(#dadce0,#3a3f45);
-  --soft:light-dark(#f5f7fa,#1c1f23);
+  --muted:light-dark(#5e5a52,#a0a6ad); /* CHANGED (light mode): warm grey, 6.4:1 on cream, was #5f6368 */
+  --line:light-dark(#e3dccd,#3a3f45); /* CHANGED (light mode): warm divider, was #dadce0 */
+  --soft:light-dark(#f2ebdd,#1c1f23); /* CHANGED (light mode): deeper cream for cards and the footer, was #f5f7fa */
   --link:light-dark(#1849c6,#8fb3ff);
   --brand:light-dark(#1849c6,#8fb3ff);
   --brand-ink:light-dark(#ffffff,#0d1320);
   --urgent:light-dark(#b3261e,#ff9b8f);
   --urgent-bg:light-dark(#fdecea,#3a1d1a);
   --safe:light-dark(#146c43,#79d3a5);
-  --paper:light-dark(#ffffff,#1a1d21);
+  --paper:light-dark(#fffdf8,#1a1d21); /* CHANGED (light mode): near-white paper on cream, was #ffffff */
+  --field:light-dark(#7d776b,#8a9099); /* NEW (light mode): form field borders, at least 3:1 against the page */
   --shadow:light-dark(0 1px 6px rgba(32,33,36,.18),0 1px 6px rgba(0,0,0,.6)) }
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -265,8 +266,8 @@ td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
 .lg::before{content:"";width:16px;height:11px;border:1.5px solid;border-radius:3px}
 .lg-q::before{background:light-dark(#eef3ff,#1d2a47);border-color:light-dark(#1849c6,#8fb3ff)}
 .lg-r::before{background:light-dark(#e8f5ee,#183326);border-color:light-dark(#146c43,#79d3a5)}
-.lg-s::before{background:light-dark(#ffffff,#1c1f23);border-color:light-dark(#8a94a6,#5b636d)}
-.lg-p::before{background:light-dark(#fafafa,#22252a);border-color:light-dark(#b0b6bd,#5b636d)}
+.lg-s::before{background:light-dark(#fffdf8,#1c1f23);border-color:light-dark(#8a94a6,#5b636d)} /* CHANGED (light mode) */
+.lg-p::before{background:light-dark(#f8f4ec,#22252a);border-color:light-dark(#b0b6bd,#5b636d)} /* CHANGED (light mode) */
 .lg-v::before{background:light-dark(#fff4d6,#3d3214);border-color:light-dark(#b7791f,#e0b44c)}
 .lg-a::before{background:light-dark(#1849c6,#8fb3ff);border-color:light-dark(#1849c6,#8fb3ff);border-radius:8px}
 .fc-chart{border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:80vh;padding:12px;background:var(--bg)}
@@ -347,6 +348,49 @@ details.more fieldset{border:0;padding:0;margin:0}
 .results-alt,.finder-alt{margin:24px 0 0;color:var(--muted)}
 .results-start .chips{justify-content:flex-start;margin:8px 0 0}
 .helpbox p{margin:0 0 12px;max-width:65ch}
+
+/* NEW (evidence page): the list of sites and the optional evidence box */
+.sitelist{list-style:none;margin:0 0 16px;padding:0}
+.sitelist li{padding:12px 0;border-bottom:1px solid var(--line)}
+.sitelist a{font-size:17px;font-weight:600}
+.sitelist p{margin:4px 0 0}
+.tips{margin:4px 0 12px;padding-left:20px}
+.tips li{margin:0 0 8px}
+.evidence-box h2{margin:0 0 4px;font-size:18px}
+.evidence-box .fine{margin:0 0 12px}
+
+/* NEW (feedback): the pop-up form; it sits above the Back/Next bar and leaves the page usable */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fb{position:fixed;right:24px;bottom:116px;z-index:20;width:min(400px,calc(100vw - 32px));overflow:auto;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--bg);box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.fb-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.fb-head h2{margin:0 0 6px;font-size:18px}
+.fb-x{min-width:44px;min-height:44px;margin:-10px -10px 0 0;border:0;background:none;color:var(--muted);font-size:26px;line-height:1;cursor:pointer}
+.fb-q{margin:14px 0 0;padding:0;border:0}
+.fb-q legend,.fb-q>label{display:block;margin:0 0 8px;font-weight:600}
+.fb-q textarea{width:100%}
+.fb-opts{display:flex;flex-wrap:wrap;gap:8px}
+.fb-opts label{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--field);border-radius:10px;cursor:pointer}
+.fb-opts label.on{border-color:var(--brand);background:var(--brand);color:var(--brand-ink);font-weight:600}
+.fb-opts input{position:absolute;opacity:0;width:1px;height:1px}
+.fb-opts label:focus-within{outline:2px solid var(--brand);outline-offset:2px}
+.fb-rating .fb-opts label{flex:1}
+.fb-ends{display:flex;justify-content:space-between;margin:6px 0 0;color:var(--muted);font-size:14px}
+.fb-note{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--soft);font-size:14px}
+.fb-err{margin:12px 0 0;color:var(--urgent)}
+.fb-trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.fb-actions{display:flex;justify-content:flex-end;gap:8px;margin:16px 0 0}
+.foot{align-items:center}
+.foot-link{min-height:24px;padding:0;border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer}
+@media (max-width:600px){.fb{left:8px;right:8px;width:auto}}
+
+/* NEW (light mode): fields and boxes sit on near-white paper over the cream page; field borders meet 3:1 */
+input,select,textarea{background:var(--paper);border-color:var(--field)}
+.search,.opt,.home-start,.fb{background:var(--paper)}
+/* NEW (light mode): the Auto / Light / Dark switch in the footer */
+.theme{display:inline-flex;align-items:center;gap:4px}
+.theme>span{margin-right:4px}
+.theme button{min-height:32px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink);font-size:13px}
+.theme button[aria-pressed=true]{border-color:var(--brand);background:var(--brand);color:var(--brand-ink);font-weight:600}
 </style>
 </head>
 <body>
@@ -384,13 +428,40 @@ const SEND_WAYS = ['fax', 'mail', 'courier', 'portal', 'phone', 'phone_urgent', 
 const CONTACTS = ['address', 'courier', 'fax', 'fax_urgent', 'phone', 'phone_urgent', 'email', 'portal'];
 // CHANGED (send stage): 'to' added
 const LETTER_FIELDS = ['today', 'to', 'plan', 'send_to', 'request', 'name', 'member_id', 'dob', 'denial_date', 'ref', 'drug',
-  'drug_short', 'prescriber', 'reason_quote', 'point1', 'why_urgent', 'signature_name', 'phone'];
+  'drug_short', 'prescriber', 'reason_quote', 'point1', 'why_urgent', 'signature_name', 'phone',
+  'evidence', 'citation']; // CHANGED (evidence page): evidence, citation
+const FB_TYPES = ['rating', 'choice', 'text']; // NEW (feedback): the kinds of feedback question
+const FB_RESERVED = ['time', 'page', 'website']; // NEW (feedback): column names the form uses itself
 let C = null; // the built content, replaced when the flowchart page tries edits on the site
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const obj = (v) => (isObj(v) ? v : {});
 const arr = (v) => (Array.isArray(v) ? v : v == null ? [] : [v]);
 const str = (v) => (v == null ? '' : String(v));
+
+// NEW (light mode): Auto follows the device; Light is the cream theme; Dark is dark. A reader's choice is
+// remembered in this browser only (one word in localStorage); otherwise site.yaml's default_theme applies.
+const THEMES = ['auto', 'light', 'dark'];
+const THEME_KEY = 'appealpath-theme';
+const savedTheme = () => { try { const v = localStorage.getItem(THEME_KEY); return THEMES.includes(v) ? v : ''; } catch { return ''; } };
+const saveTheme = (v) => { try { localStorage.setItem(THEME_KEY, v); } catch { /* private browsing: the choice lasts this page only */ } };
+// Sets both data-theme and an inline color-scheme: a viewer that embeds the page (such as Claude's artifact viewer) puts its own
+// inline color-scheme on <html>, which would otherwise outrank the stylesheet. Auto puts back whatever was there before.
+const themeHost = { saved: false, theme: undefined, scheme: '' };
+const applyTheme = (v) => {
+  const de = document.documentElement;
+  if (v === 'light' || v === 'dark') {
+    if (!themeHost.saved) Object.assign(themeHost, { saved: true, theme: de.dataset.theme, scheme: de.style.colorScheme });
+    de.dataset.theme = v;
+    de.style.colorScheme = v;
+  } else if (themeHost.saved) {
+    if (themeHost.theme === undefined) delete de.dataset.theme; else de.dataset.theme = themeHost.theme;
+    de.style.colorScheme = themeHost.scheme;
+    themeHost.saved = false;
+  }
+};
+const isDark = () => { const v = document.documentElement.dataset.theme; return v ? v === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches; };
+applyTheme(savedTheme()); // before the first paint, so a saved choice doesn't flash
 
 function parseYAML(text) {
   try { return { data: jsyaml.load(text, { schema: jsyaml.CORE_SCHEMA }) }; }
@@ -564,6 +635,43 @@ function buildContent(texts) {
   }).filter((st) => st.page in STAGE_PAGES);
   if (new Set(c.stages.map((st) => st.page)).size !== c.stages.length) warn('stages', 'each page may appear only once');
   if (!c.stages.length) warn('stages', 'no stages found, so the stage bar and the Next buttons are hidden');
+
+  // NEW (evidence page): the optional page before the letter builder, from evidence: (leave it out to skip the page)
+  if ('evidence' in wf) {
+    const ev = obj(wf.evidence);
+    c.evidence = {
+      title: str(ev.title), lead: str(ev.lead), next: str(ev.next), editor_note: str(ev.editor_note),
+      tips: arr(ev.tips).map(str).filter(Boolean),
+      sites: arr(ev.sites).map((x, i) => {
+        x = obj(x);
+        const site = { name: str(x.name), url: str(x.url), use: str(x.for) };
+        if (!site.name || !/^https:\/\//.test(site.url)) warn('evidence', `site ${i + 1} needs a name: and a full https:// url:`);
+        return site;
+      }),
+    };
+    if (!c.evidence.title) warn('evidence', 'needs a title');
+  } else c.evidence = null;
+
+  // NEW (feedback): the short form that pops up at the end of the After page, from feedback:
+  c.feedback = null;
+  if ('feedback' in wf) {
+    const fb = obj(wf.feedback);
+    const seen = new Set();
+    const questions = arr(fb.questions).map((q, i) => {
+      q = obj(q);
+      const x = { id: str(q.id), type: str(q.type), ask: str(q.ask), hint: str(q.hint), low: str(q.low), high: str(q.high), options: arr(q.options).map(str).filter(Boolean) };
+      const where = `question ${i + 1}`;
+      if (!/^[a-z][a-z0-9_]{0,39}$/.test(x.id)) warn('feedback', `${where}: id should be lowercase letters, numbers or _ (it becomes a column in the sheet)`);
+      else if (seen.has(x.id) || FB_RESERVED.includes(x.id)) warn('feedback', `${where}: the id "${x.id}" is already taken`);
+      seen.add(x.id);
+      if (!FB_TYPES.includes(x.type)) warn('feedback', `${where}: type should be ${FB_TYPES.join(', ')}`);
+      if (!x.ask) warn('feedback', `${where} needs ask:`);
+      if (x.type === 'choice' && x.options.length < 2) warn('feedback', `${where}: a choice question needs at least two options:`);
+      return x;
+    }).filter((x) => x.id && FB_TYPES.includes(x.type));
+    if (!questions.length) warn('feedback', 'has no questions, so the form never pops up');
+    else c.feedback = { title: str(fb.title), intro: str(fb.intro), thanks: str(fb.thanks), questions };
+  }
 
   // NEW (home start): hand-picked "Start here" cards for search, from best_bets
   c.bestBets = arr(wf.best_bets).map((b, i) => {
@@ -882,14 +990,28 @@ function TopBar({ query, setQuery, onSearch, go, current }) {
   );
 }
 
-function Footer() {
+// NEW (light mode): the theme switch at the bottom of every page
+function ThemeSwitch() {
+  const [v, setV] = useState(() => savedTheme() || (THEMES.includes(setting('default_theme')) ? setting('default_theme') : 'auto'));
+  const pick = (x) => { setV(x); saveTheme(x); applyTheme(x); };
+  return (
+    <span className="theme" role="group" aria-label={t('theme.label')}>
+      <span>{t('theme.label')}</span>
+      {THEMES.map((x) => <button key={x} type="button" aria-pressed={v === x} onClick={() => pick(x)}>{t('theme.' + x)}</button>)}
+    </span>
+  );
+}
+
+function Footer({ onFeedback }) { // CHANGED (feedback): onFeedback opens the feedback form
   return (
     <footer className="foot">
       <span>{t('footer.disclaimer')}</span>
       <span>{t('footer.privacy_line')}</span>
       <span>{t('footer.reviewed', { date: setting('last_reviewed') })}</span>
       <a href="#privacy">{t('footer.privacy_link')}</a>
+      {C.feedback && onFeedback && <button type="button" className="foot-link" onClick={onFeedback}>{t('footer.feedback_link')}</button>}{/* NEW (feedback) */}
       <a href="#flowchart">{t('footer.flowchart_link')}</a>
+      <ThemeSwitch />{/* NEW (light mode) */}
     </footer>
   );
 }
@@ -905,7 +1027,7 @@ function Sources({ label, sources }) {
 
 // CHANGED (home start): the path finder's first question is the main thing on the home page, and search
 // sits below it, smaller. Picking an answer opens the path finder with that answer filled in.
-function Home({ query, setQuery, onSearch, go, startFinder }) {
+function Home({ query, setQuery, onSearch, go, startFinder, onFeedback }) { // CHANGED (feedback): onFeedback for the footer
   const { current, choices } = walk({});
   const at = stageIndex('path');
   return (
@@ -933,7 +1055,7 @@ function Home({ query, setQuery, onSearch, go, startFinder }) {
           <SearchBox value={query} onChange={setQuery} onSubmit={onSearch} />
         </section>
       </main>
-      <Footer />
+      <Footer onFeedback={onFeedback} />{/* CHANGED (feedback) */}
     </div>
   );
 }
@@ -1074,7 +1196,7 @@ function Stepper({ page }) {
 }
 
 // Back and Next stay in view at the bottom of the screen. Next uses the stage's next: wording unless the page passes its own.
-function StageBar({ page, go, onNext, nextLabel, disabled, hint }) {
+function StageBar({ page, go, onNext, nextLabel, disabled, hint, onBack }) { // CHANGED (evidence page): onBack
   const at = stageIndex(page);
   if (at < 0) return null;
   const prev = C.stages[at - 1];
@@ -1083,7 +1205,7 @@ function StageBar({ page, go, onNext, nextLabel, disabled, hint }) {
   const showNext = label && (onNext || after);
   return (
     <div className="stagebar">
-      {prev ? <button className="btn" onClick={() => go(STAGE_PAGES[prev.page])}>{t('stage.back')}</button> : <span />}
+      {prev ? <button className="btn" onClick={() => (onBack ? onBack() : go(STAGE_PAGES[prev.page]))}>{t('stage.back')}</button> : <span />}{/* CHANGED (evidence page) */}
       {disabled && hint && <span className="stagebar-hint">{hint}</span>}
       {showNext && <button className="btn primary" disabled={disabled} onClick={() => (onNext ? onNext() : go(STAGE_PAGES[after.page]))}>{label}</button>}
     </div>
@@ -1159,7 +1281,7 @@ function Finder({ answers, setAnswers, run, go, openLetter }) { // CHANGED (send
       <p className="finder-alt">{t('finder.alt_lead')} <button className="link" onClick={() => run({ action: 'search', value: '' })}>{t('finder.alt_link')}</button></p>
       {/* NEW (send stage): Next opens the letter for the step the reader is probably at */}
       <StageBar page="path" go={go} disabled={!end || !C.coverages[answers.coverage]} hint={t('stage.locked')}
-        onNext={() => openLetter({ coverage: answers.coverage, step: defaultLetterStep(answers.coverage) })} />
+        onNext={() => openLetter({ coverage: answers.coverage, step: defaultLetterStep(answers.coverage) }, C.evidence ? 'evidence' : 'letter')} />{/* CHANGED (evidence page) */}
     </main>
   );
 }
@@ -1273,6 +1395,7 @@ function initialLetter() {
     name: str(s.name), memberId: str(s.memberId), dob: toISO(s.dob), plan: str(s.plan), where: str(s.where),
     denialDate: sampleNoticeDate(), ref: str(s.ref), drug: str(s.drug), prescriber: str(s.prescriber),
     quote: str(s.quote), history: str(s.history), whyUrgent: str(s.whyUrgent), phone: str(s.phone),
+    evidence: '', citation: '', // NEW (evidence page): the reader's own evidence, empty to start
   });
 }
 
@@ -1315,9 +1438,11 @@ function makeLetter(f, answers = {}) {
     prescriber: f.prescriber || t('blank.prescriber'), reason_quote: f.quote || (r ? r.label : ''),
     point1: f.history.trim() || (r ? r.line : ''), why_urgent: f.whyUrgent || t('blank.why'),
     signature_name: f.name || t('blank.signature_name'), phone: f.phone || t('blank.phone'),
+    evidence: str(f.evidence).trim(), citation: str(f.citation).trim(), // NEW (evidence page)
   };
   const conds = { ...answers, coverage: f.coverage, reason: f.reason, urgent: f.urgent ? 'yes' : 'no', step: f.step,
-    reviewer: send && send.reviewer ? 'yes' : 'no' }; // CHANGED (send stage): reviewer
+    reviewer: send && send.reviewer ? 'yes' : 'no', // CHANGED (send stage): reviewer
+    evidence: v.evidence ? 'yes' : 'no', citation: v.citation ? 'yes' : 'no' }; // NEW (evidence page)
   const out = [];
   const open = [];
   C.letter.split('\n').forEach((line) => {
@@ -1344,6 +1469,7 @@ function LetterBuilder({ f, setF, answers, go }) { // CHANGED (send stage): go, 
   const r = C.reasons[f.reason];
   const st = C.steps[f.step]; // NEW (send stage)
   const fixed = fixedAddress(st); // NEW (send stage)
+  const [evOpen] = useState(() => !!(f.evidence || f.citation)); // NEW (evidence page): open when the reader already added evidence
   const copy = async () => {
     try { await navigator.clipboard.writeText(text); setCopied(t('letter.copied')); } catch { setCopied(t('letter.copy_failed')); }
     setTimeout(() => setCopied(''), 2500);
@@ -1382,6 +1508,12 @@ function LetterBuilder({ f, setF, answers, go }) { // CHANGED (send stage): go, 
             <Field id="f-hist" label={t('letter.history')} hint={r ? r.argument : ''}>
               <textarea id="f-hist" rows="4" value={f.history} onChange={set('history')} />
             </Field>
+            {/* NEW (evidence page): the same fields as the evidence page, folded until used */}
+            <details className="more" open={evOpen}>
+              <summary>{t('evidence.letter_summary')}</summary>
+              <Field id="f-ev2" label={t('evidence.argument')}><textarea id="f-ev2" rows="3" value={f.evidence} onChange={set('evidence')} /></Field>
+              <Field id="f-cite2" label={t('evidence.citation')}><input id="f-cite2" value={f.citation} onChange={set('citation')} /></Field>
+            </details>
           </fieldset>
           {/* CHANGED (send stage): the header details fold away; the preview shows what is still blank */}
           <details className="more">
@@ -1415,7 +1547,45 @@ function LetterBuilder({ f, setF, answers, go }) { // CHANGED (send stage): go, 
           <pre className="paper" aria-label={t('letter.preview_aria')}>{text}</pre>
         </div>
       </div>
-      <StageBar page="letter" go={go} />{/* NEW (send stage) */}
+      <StageBar page="letter" go={go} onBack={C.evidence ? () => go('evidence') : undefined} />{/* NEW (send stage). CHANGED (evidence page): Back goes to the evidence page */}
+    </main>
+  );
+}
+
+/* =====================================================================
+   NEW (evidence page): where to look for evidence, and an optional point
+   with a citation that goes into the letter. First page of the letter stage.
+   ===================================================================== */
+
+function EvidencePage({ f, setF, go }) {
+  const ev = C.evidence;
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  return (
+    <main className="page">
+      <Stepper page="letter" />
+      <h1>{ev.title}</h1>
+      {ev.lead && <p className="lead"><Rich text={ev.lead} /></p>}
+      <ul className="sitelist">
+        {ev.sites.map((x) => (
+          <li key={x.url}>
+            <a href={x.url} target="_blank" rel="noopener noreferrer">{x.name}</a> <span className="fine">{hostOf(x.url)}</span>
+            {x.use && <p>{x.use}</p>}
+          </li>
+        ))}
+      </ul>
+      {ev.tips.length > 0 && (
+        <details className="more">
+          <summary>{t('evidence.tips_title')}</summary>
+          <ul className="tips">{ev.tips.map((x, i) => <li key={i}><Rich text={x} /></li>)}</ul>
+        </details>
+      )}
+      <section className="card evidence-box" aria-labelledby="ev-h">
+        <h2 id="ev-h">{t('evidence.box_title')}</h2>
+        <p className="fine">{t('evidence.box_note')}</p>
+        <Field id="f-ev" label={t('evidence.argument')} hint={t('evidence.argument_hint')}><textarea id="f-ev" rows="4" value={f.evidence} onChange={set('evidence')} /></Field>
+        <Field id="f-cite" label={t('evidence.citation')} hint={t('evidence.citation_hint')}><input id="f-cite" value={f.citation} onChange={set('citation')} /></Field>
+      </section>
+      <StageBar page="letter" go={go} nextLabel={ev.next || t('evidence.next')} onNext={() => go('letter')} />
     </main>
   );
 }
@@ -1490,8 +1660,20 @@ function SendPage({ f, answers, go, openLetter }) {
   );
 }
 
-function AfterPage({ f, go, openLetter }) {
+function AfterPage({ f, go, openLetter, feedback, setFeedback }) { // CHANGED (feedback): feedback state
   const step = C.steps[f.step];
+  // NEW (feedback): pop up once the reader reaches the end of this page and has been here a few seconds
+  const endRef = useRef(null);
+  useEffect(() => {
+    if (!C.feedback || feedback.done) return undefined;
+    let seen = false, waited = false;
+    const tryOpen = () => { if (seen && waited) setFeedback((x) => (x.done ? x : { ...x, open: true, done: true, focus: false })); };
+    const timer = setTimeout(() => { waited = true; tryOpen(); }, Number(setting('feedback_delay', '5')) * 1000);
+    const io = window.IntersectionObserver && endRef.current
+      ? new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { seen = true; tryOpen(); } }) : null;
+    if (io) io.observe(endRef.current); else seen = true;
+    return () => { clearTimeout(timer); if (io) io.disconnect(); };
+  }, []);
   const cov = C.coverages[f.coverage];
   const stage = stageOf('after') || {};
   const at = cov && step ? cov.steps.indexOf(step) : -1;
@@ -1517,8 +1699,109 @@ function AfterPage({ f, go, openLetter }) {
         ) : <p>{t('after.last')}</p>}
       </div>
       {stage.if_silent && <div className="card"><h3>{t('after.silent_title')}</h3><p>{stage.if_silent}</p></div>}
+      <div ref={endRef} />{/* NEW (feedback): the end of the page, which starts the pop-up */}
       <StageBar page="after" go={go} nextLabel={writeNext ? t('after.write_next', { step: next.title }) : ''} onNext={writeNext} />
     </main>
+  );
+}
+
+/* =====================================================================
+   NEW (feedback): the pop-up form. Not modal: the page behind stays usable.
+   Sends only the answers (no path answers, searches or letter) to the
+   Google Apps Script address in site.yaml, settings: feedback_url.
+   ===================================================================== */
+
+function FeedbackQuestion({ q, value, onChange }) {
+  const name = 'fb-' + q.id;
+  if (q.type === 'text') {
+    return (
+      <div className="fb-q">
+        <label htmlFor={name}>{q.ask}</label>
+        <textarea id={name} rows="3" maxLength={1000} value={value || ''} onChange={(e) => onChange(e.target.value)} />
+        {q.hint && <p className="fine">{q.hint}</p>}
+      </div>
+    );
+  }
+  const options = q.type === 'rating' ? ['1', '2', '3', '4', '5'] : q.options;
+  return (
+    <fieldset className={'fb-q' + (q.type === 'rating' ? ' fb-rating' : '')}>
+      <legend>{q.ask}</legend>
+      <div className="fb-opts">
+        {options.map((o) => (
+          <label key={o} className={value === o ? 'on' : ''}>
+            <input type="radio" name={name} value={o} checked={value === o} onChange={() => onChange(o)}
+              aria-label={q.type === 'rating' ? t('feedback.scale', { n: o, max: options.length }) : undefined} />
+            <span>{o}</span>
+          </label>
+        ))}
+      </div>
+      {q.type === 'rating' && (q.low || q.high) && <p className="fb-ends"><span>{q.low}</span><span>{q.high}</span></p>}
+      {q.hint && <p className="fine">{q.hint}</p>}
+    </fieldset>
+  );
+}
+
+function FeedbackPopup({ onClose, onSent, focus }) {
+  const fb = C.feedback;
+  const url = setting('feedback_url', '').trim();
+  const [v, setV] = useState({});
+  const [trap, setTrap] = useState(''); // a hidden field people never see; form-filling robots often fill it
+  const [state, setState] = useState(''); // '', sending, sent, preview, failed
+  const [lift, setLift] = useState(116); // px from the bottom of the screen, so the form never covers Back and Next
+  useEffect(() => {
+    const esc = (e) => { if (e.key === 'Escape') onClose(); };
+    const place = () => {
+      const bar = document.querySelector('.stagebar');
+      setLift(Math.max(16, window.innerHeight - (bar ? bar.getBoundingClientRect().top : window.innerHeight) + 12));
+    };
+    place();
+    window.addEventListener('keydown', esc);
+    window.addEventListener('scroll', place, { passive: true });
+    window.addEventListener('resize', place);
+    return () => { window.removeEventListener('keydown', esc); window.removeEventListener('scroll', place); window.removeEventListener('resize', place); };
+  }, []);
+  const boxRef = useRef(null);
+  useEffect(() => { if (focus && boxRef.current) { const first = boxRef.current.querySelector('input:not(.fb-trap), textarea'); if (first) first.focus(); } }, []);
+  const answered = Object.keys(v).filter((k) => str(v[k]).trim());
+  const send = async (e) => {
+    e.preventDefault();
+    if (!url) { setState('preview'); return; }
+    setState('sending');
+    const body = { page: 'after', website: trap };
+    answered.forEach((k) => { body[k] = str(v[k]).trim(); });
+    try {
+      // no-cors: Apps Script can't answer a browser's cross-site check, so the reply can't be read; a network error still shows
+      await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+      setState('sent');
+      onSent();
+    } catch { setState('failed'); }
+  };
+  return (
+    <div ref={boxRef} className="fb" role="dialog" aria-modal="false" aria-labelledby="fb-h" style={{ bottom: lift, maxHeight: `calc(100vh - ${lift + 24}px)` }}>
+      <p className="sr-only" role="status">{t('feedback.opened')}</p>
+      <div className="fb-head">
+        <h2 id="fb-h">{fb.title}</h2>
+        <button className="fb-x" aria-label={t('feedback.close')} onClick={onClose}>×</button>
+      </div>
+      {state === 'sent' || state === 'preview' ? (
+        <>
+          <p role="status">{state === 'sent' ? fb.thanks : t('feedback.preview_sent')}</p>
+          <div className="fb-actions"><button className="btn" onClick={onClose}>{t('feedback.close')}</button></div>
+        </>
+      ) : (
+        <form onSubmit={send}>
+          {fb.intro && <p className="fine">{fb.intro}</p>}
+          {!url && <p className="fb-note">{t('feedback.not_connected')}</p>}
+          {fb.questions.map((q) => <FeedbackQuestion key={q.id} q={q} value={v[q.id]} onChange={(x) => setV({ ...v, [q.id]: x })} />)}
+          <input className="fb-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={trap} onChange={(e) => setTrap(e.target.value)} />
+          {state === 'failed' && <p className="fb-err" role="alert">{t('feedback.failed')}</p>}
+          <div className="fb-actions">
+            <button type="button" className="btn" onClick={onClose}>{t('feedback.not_now')}</button>
+            <button type="submit" className="btn primary" disabled={state === 'sending' || !answered.length}>{state === 'sending' ? t('feedback.sending') : t('feedback.send')}</button>
+          </div>
+        </form>
+      )}
+    </div>
   );
 }
 
@@ -1627,15 +1910,16 @@ function Privacy() {
    ===================================================================== */
 
 let mermaidLoading = null;
+// NEW (light mode): set again before each drawing, so the chart follows a theme picked after it first loaded
+const mermaidConfig = () => ({ startOnLoad: false, securityLevel: 'strict', theme: isDark() ? 'dark' : 'default',
+  flowchart: { htmlLabels: true, useMaxWidth: false, curve: 'basis' }, maxTextSize: 500000 });
 function loadMermaid() {
   if (!mermaidLoading) {
     mermaidLoading = new Promise((resolve, reject) => {
       const s = document.createElement('script');
       s.src = 'vendor/mermaid.min.js';
       s.onload = () => {
-        const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        window.mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default',
-          flowchart: { htmlLabels: true, useMaxWidth: false, curve: 'basis' }, maxTextSize: 500000 });
+        window.mermaid.initialize(mermaidConfig()); // CHANGED (light mode): follows the chosen theme
         resolve(window.mermaid);
       };
       s.onerror = () => reject(new Error('Could not load vendor/mermaid.min.js'));
@@ -1694,6 +1978,9 @@ function toMermaid(M, view) {
   const drawStages = () => {
     const stages = M.stages || [];
     const at = {};
+    // NEW (evidence page): the evidence page comes before the letter; NEW (feedback): the form pops up on the After page
+    const EVID = M.evidence ? nid('@evidence', { kind: 'action', id: 'evidence' }) : null;
+    if (EVID) L.push(`  ${EVID}([${label([`<b>📚 ${esc(M.evidence.title || 'Evidence')}</b>`, `(evidence page · ${M.evidence.sites.length} sites · your own evidence box)`])}]):::action`);
     stages.forEach((st) => {
       if (st.page === 'path') return;
       at[st.page] = st.page === 'letter' ? LETTER() : nid('stage:' + st.page, { kind: 'stage', id: st.page });
@@ -1701,7 +1988,14 @@ function toMermaid(M, view) {
     });
     for (let i = 0; i < stages.length - 1; i++) {
       const a = stages.at(i), b = stages.at(i + 1);
-      (a.page === 'path' ? resultIds : [at[a.page]]).forEach((from) => { if (from && at[b.page]) edges.push(`${from} ==>|"${esc(a.next || 'Next')}"| ${at[b.page]}`); });
+      const to = b.page === 'letter' && EVID ? EVID : at[b.page]; // CHANGED (evidence page)
+      (a.page === 'path' ? resultIds : [at[a.page]]).forEach((from) => { if (from && to) edges.push(`${from} ==>|"${esc(a.next || 'Next')}"| ${to}`); });
+    }
+    if (EVID && at.letter) edges.push(`${EVID} ==>|"${esc(M.evidence.next || 'Next')}"| ${at.letter}`); // NEW (evidence page)
+    if (M.feedback && at.after) { // NEW (feedback)
+      const FB = nid('@feedback', { kind: 'action', id: 'feedback' });
+      L.push(`  ${FB}([${label([`<b>📝 ${esc(M.feedback.title || 'Feedback')}</b>`, `(feedback · ${M.feedback.questions.length} questions · pops up)`])}]):::action`);
+      edges.push(`${at.after} -.->|"pops up at the end"| ${FB}`);
     }
     if (at.after && at.letter) edges.push(`${at.after} -.->|"if denied: next step's letter"| ${at.letter}`);
   };
@@ -1800,15 +2094,15 @@ function toMermaid(M, view) {
     L.push(`  ${id}[${label([`<b>${wrap(name || b.id, 30)}</b>`, `<i>${esc(b.id)}</i>`])}]:::${b.kind === 'coverage' ? 'coverage' : b.kind === 'page' ? 'page' : 'step'}`);
   });
   L.push(...edges.map((e) => '  ' + e));
-  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const dark = isDark(); // CHANGED (light mode): the chosen theme, not only the device's
   const cls = dark
     ? { question: '#1d2a47,#8fb3ff', result: '#183326,#79d3a5', step: '#1c1f23,#5b636d', coverage: '#262a30,#a0a6ad', page: '#22252a,#5b636d', action: '#8fb3ff,#8fb3ff', verify: '#3d3214,#e0b44c' }
-    : { question: '#eef3ff,#1849c6', result: '#e8f5ee,#146c43', step: '#ffffff,#8a94a6', coverage: '#f5f7fa,#5f6368', page: '#fafafa,#b0b6bd', action: '#1849c6,#1849c6', verify: '#fff4d6,#b7791f' };
+    : { question: '#eef3ff,#1849c6', result: '#e8f5ee,#146c43', step: '#fffdf8,#8a94a6', coverage: '#f2ebdd,#5e5a52', page: '#f8f4ec,#b0b6bd', action: '#1849c6,#1849c6', verify: '#fff4d6,#b7791f' }; // CHANGED (light mode): cream boxes
   Object.entries(cls).forEach(([k, v]) => {
     const [fillC, stroke] = v.split(',');
     L.push(`  classDef ${k} fill:${fillC},stroke:${stroke},stroke-width:1.5px${k === 'action' ? `,color:${dark ? '#0d1320' : '#ffffff'}` : ''}`);
   });
-  L.filter((l) => /^\s*subgraph /.test(l)).forEach((l) => L.push(`  style ${l.trim().split(/\s+/)[1].split('[')[0]} fill:${dark ? '#17191c' : '#f8f9fb'},stroke:${dark ? '#3a3f45' : '#dadce0'}`));
+  L.filter((l) => /^\s*subgraph /.test(l)).forEach((l) => L.push(`  style ${l.trim().split(/\s+/)[1].split('[')[0]} fill:${dark ? '#17191c' : '#f6f1e6'},stroke:${dark ? '#3a3f45' : '#e3dccd'}`)); // CHANGED (light mode): cream groups
   return { code: L.join('\n'), boxes };
 }
 
@@ -1832,6 +2126,7 @@ function boxRaw(M, box) {
   if (box.kind === 'coverage') { const { steps, ...rest } = obj(obj(wf.coverages)[box.id]); return { ...rest, steps: Object.keys(obj(steps)) }; }
   if (box.kind === 'page') return obj(wf.pages)[box.id];
   if (box.kind === 'pages') return { pages: Object.keys(obj(wf.pages)) };
+  if (box.kind === 'action' && (box.id === 'evidence' || box.id === 'feedback')) return { [box.id]: wf[box.id] }; // NEW (evidence page, feedback)
   if (box.kind === 'action') return box.id === 'letter' ? { letter: str(wf.letter) } : box.id === 'search' ? { best_bets: arr(wf.best_bets) } : { start: wf.start }; // CHANGED (home start): search
   if (box.kind === 'stage') return arr(wf.stages).find((x) => str(obj(x).page) === box.id) || null; // NEW (send stage)
   return null;
@@ -1891,7 +2186,8 @@ function FlowchartPage({ files, drafts, setDrafts, onTry, usingDraft }) {
   useEffect(() => {
     if (!code) return;
     let cancelled = false;
-    loadMermaid().then((mermaid) => mermaid.render('fc' + Date.now(), code)).then(({ svg: out }) => {
+    loadMermaid().then((mermaid) => { mermaid.initialize(mermaidConfig()); return mermaid.render('fc' + Date.now(), code); }).then( // CHANGED (light mode)
+      ({ svg: out }) => {
       if (cancelled) return;
       boxesRef.current = boxes;
       setSvg(out);
@@ -2046,6 +2342,7 @@ function finishContent(r) {
   C.index = buildIndex();
   C.missing.forEach((key) => r.problems.push({ file: 'site', line: null, msg: `missing text "${key}"` }));
   document.title = setting('site_title', document.title);
+  applyTheme(savedTheme() || setting('default_theme', 'auto')); // NEW (light mode)
 }
 
 function App({ files }) {
@@ -2055,6 +2352,8 @@ function App({ files }) {
   const [submitted, setSubmitted] = useState('');
   const [answers, setAnswersRaw] = useState({});
   const [letter, setLetter] = useState(() => (C ? initialLetter() : null));
+  const [feedback, setFeedback] = useState({ open: false, done: false, sent: false, focus: false }); // NEW (feedback): pops up once per visit
+  const openFeedback = () => setFeedback((x) => ({ ...x, open: true, done: true, focus: true })); // NEW (feedback): from the footer link
   const [drafts, setDrafts] = useState(null);
   const [usingDraft, setUsingDraft] = useState(false);
   const edited = !!drafts && (drafts.workflow !== files.workflow || drafts.site !== files.site);
@@ -2072,7 +2371,7 @@ function App({ files }) {
   };
   const onSearch = (q) => { const v = (q || '').trim(); if (!v) return; setSubmitted(v); go('search'); };
   const startFinder = (a) => { setAnswers(a); go('find'); };
-  const openLetter = (preset) => { setLetter((f) => normalizeLetter({ ...f, ...preset })); go('letter'); };
+  const openLetter = (preset, page = 'letter') => { setLetter((f) => normalizeLetter({ ...f, ...preset })); go(page); }; // CHANGED (evidence page): page
   // The backbone actions, called by buttons from workflow.yaml.
   const run = (b, ctx = {}) => {
     if (b.action === 'write_letter') {
@@ -2111,9 +2410,10 @@ function App({ files }) {
   let body;
   if (hash === 'search') body = <Results query={submitted} setQuery={setQuery} onSearch={onSearch} go={go} startFinder={startFinder} openLetter={openLetter} />; // CHANGED (home start): also before any search
   else if (hash === 'find') body = <Finder answers={answers} setAnswers={setAnswers} run={run} go={go} openLetter={openLetter} />; // CHANGED (send stage)
+  else if (hash === 'evidence' && C.evidence) body = <EvidencePage f={letter} setF={setLetter} go={go} />; // NEW (evidence page)
   else if (hash === 'letter') body = <LetterBuilder f={letter} setF={setLetter} answers={answers} go={go} />; // CHANGED (send stage)
   else if (hash === 'send') body = <SendPage f={letter} answers={answers} go={go} openLetter={openLetter} />; // NEW (send stage)
-  else if (hash === 'after') body = <AfterPage f={letter} go={go} openLetter={openLetter} />; // NEW (send stage)
+  else if (hash === 'after') body = <AfterPage f={letter} go={go} openLetter={openLetter} feedback={feedback} setFeedback={setFeedback} />; // NEW (send stage). CHANGED (feedback)
   else if (hash === 'guides') body = <GuideIndex go={go} />;
   else if (hash.startsWith('guide-')) body = <Guide id={hash.slice(6)} go={go} startFinder={startFinder} openLetter={openLetter} run={run} />;
   else if (hash.startsWith('page-')) body = <InfoPage id={hash.slice(5)} go={go} run={run} />;
@@ -2133,10 +2433,14 @@ function App({ files }) {
         <div className="shell">
           <TopBar query={query} setQuery={setQuery} onSearch={onSearch} go={go} current={hash} />
           {body}
-          <Footer />
+          <Footer onFeedback={openFeedback} />{/* CHANGED (feedback) */}
         </div>
       ) : (
-        <Home query={query} setQuery={setQuery} onSearch={onSearch} go={go} startFinder={startFinder} />/* CHANGED (home start): startFinder */
+        <Home query={query} setQuery={setQuery} onSearch={onSearch} go={go} startFinder={startFinder} onFeedback={openFeedback} />/* CHANGED (home start): startFinder. CHANGED (feedback): onFeedback */
+      )}
+      {/* NEW (feedback): the form, on whichever page opened it */}
+      {C.feedback && feedback.open && (
+        <FeedbackPopup focus={feedback.focus} onClose={() => setFeedback((x) => ({ ...x, open: false }))} onSent={() => setFeedback((x) => ({ ...x, sent: true }))} />
       )}
     </>
   );

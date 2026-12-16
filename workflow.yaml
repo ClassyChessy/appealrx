@@ -12,6 +12,8 @@
 #   reasons       denial reasons: the argument and the letter line for each
 #   pages         short info pages that search can open
 #   best_bets     NEW (home start) the hand-picked "Start here" card for common searches
+#   evidence      NEW (evidence page) the page before the letter: where to find evidence
+#   feedback      NEW (feedback) the short form that pops up at the end of "After you send"
 #   letter        the appeal letter, written out the way it prints
 #
 # BUTTONS: the actions the site knows how to do. Put them in a  buttons:  list.
@@ -802,6 +804,75 @@ pages:
       - write_letter
 
 # ---------------------------------------------------------------------
+# NEW (evidence page): EVIDENCE, the optional page between "Find your
+# path" and the letter builder. Leave the whole section out to skip it.
+#   sites:   name, url, and for: (one line on what the site is good for)
+#   tips:    folded under "How to pick good evidence"
+#   next:    the wording of its Next button
+# The reader's own point and citation go into the letter as point 4.
+# ---------------------------------------------------------------------
+evidence:
+  title: "Before you write: gather evidence (optional)"
+  lead: Published studies and official drug information can make your letter stronger. These free sites are good places to look. You can skip this page.
+  sites:
+    - name: PubMed
+      url: https://pubmed.ncbi.nlm.nih.gov/
+      for: Search medical studies. Each study has a PMID number you can cite.
+    - name: PubMed Central (PMC)
+      url: https://pmc.ncbi.nlm.nih.gov/
+      for: Free full text of many of the studies listed in PubMed.
+    - name: Google Scholar
+      url: https://scholar.google.com/
+      for: Search studies from many publishers, and see how often each one is cited.
+    - name: Cochrane Library
+      url: https://www.cochranelibrary.com/
+      for: Reviews that pool the results of many studies on one treatment question.
+    - name: DailyMed
+      url: https://dailymed.nlm.nih.gov/dailymed/
+      for: The drug's official FDA label, with what it is approved for, doses and warnings.
+    - name: ClinicalTrials.gov
+      url: https://clinicaltrials.gov/
+      for: Registered clinical trials, including results for many finished trials.
+  tips:
+    - "**Strongest first:** treatment guidelines from medical societies, then reviews that pool many studies, then single trials."
+    - "**Write down the PMID** or the web address, so the reviewer can find the study."
+    - "**Check that it fits you.** Your prescriber's office can tell you whether a study matches your condition and your drug."
+    - "**For an off-label use,** the FDA label on DailyMed shows what the drug is approved for; studies and guidelines show why the other use is accepted."
+  next: "Next: write your letter"
+  editor_note: Site addresses checked Dec 15, 2026.
+
+# ---------------------------------------------------------------------
+# NEW (feedback): FEEDBACK, the short form that pops up at the end of the
+# "After you send" page. These questions are placeholders: change them.
+#   id:        a short name, lowercase; it becomes a column in the sheet
+#   type:      rating (a 1 to 5 scale), choice (one of options:) or text
+#   ask:       the question
+#   low/high:  rating only, the words under each end of the scale
+#   options:   choice only
+#   hint:      small print under the question (optional)
+# Every question is optional. Where the answers go: site.yaml, settings:
+# feedback_url. Leave this whole section out to turn the form off.
+# ---------------------------------------------------------------------
+feedback:
+  title: Quick feedback (optional)
+  intro: Three short questions. We don't ask for your name, and only your answers and the time are saved.
+  questions:
+    - id: rating
+      type: rating
+      ask: How would you rate your experience with AppealPath?
+      low: Very poor
+      high: Very good
+    - id: found
+      type: choice
+      ask: Did you find what you came for?
+      options: ["Yes", Partly, "No"]
+    - id: why
+      type: text
+      ask: What is the main reason for your rating?
+      hint: Please leave out names, contact details and health information.
+  thanks: Thank you. Your answers were sent.
+
+# ---------------------------------------------------------------------
 # LETTER: written out the way it prints.
 #   {curly}         filled in by the letter builder: today, plan, send_to,
 #                   request, name, member_id, dob, denial_date, ref, drug,
@@ -810,6 +881,8 @@ pages:
 #   {request}       comes from the step's  write_letter:  wording
 #   {to}            NEW (send stage) the step's letter_to:, or "{plan}, Appeals Department"
 #   {send_to}       the step's fixed address, or what the reader typed
+#   {evidence} {citation}  NEW (evidence page) the reader's own point and source,
+#                   tested with {if evidence=yes} and {if citation=yes}
 #   {if reviewer=yes} ... {end}    lines only for letters to an outside reviewer
 #   {if urgent=yes} ... {end}       lines only for urgent letters
 #   {if coverage=aca,erisa} ... {end}  lines only for those coverages
@@ -839,6 +912,15 @@ letter: |
   1. {point1}
   2. My prescriber’s enclosed letter explains why I need this medicine and why the covered alternatives are not appropriate for me.
   3. I meet your own criteria for this drug, as the enclosed records show.
+  {if evidence=yes}
+  4. {evidence}
+  {end}
+  {if evidence=yes citation=yes}
+     Source: {citation}
+  {end}
+  {if evidence=no citation=yes}
+  4. Published evidence supports this treatment: {citation}
+  {end}
   {if urgent=yes}
 
   Waiting the standard time could seriously harm my health because {why_urgent}. Please decide this as an expedited request.

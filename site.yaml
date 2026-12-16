@@ -22,6 +22,9 @@ settings:
   playbook_search_words: letter appeal template   # Extra search words for every letter playbook result
   results_shown: 3   # NEW (home start) Search results shown before "Show more"
   tabs_from: 6   # NEW (home start) The All / Guides / ... tabs appear only when a search finds this many results
+  feedback_url: "https://script.google.com/macros/s/AKfycbyaQaQzjV2MW0aiZcUB7gpveaPopnN-sv7a-F4fLo9YW-HMmIn9oH0xqlX60GOvOgI-/exec"   # NEW (feedback) Your Google Apps Script web app address (ends in /exec). Empty: the form shows, but nothing is sent
+  feedback_delay: 5   # NEW (feedback) Seconds on the "After you send" page before the form can pop up
+  default_theme: auto   # NEW (light mode) auto (follow the device), light (cream) or dark. Readers can switch at the bottom of any page
 
 # CHANGED (home start): common searches, shown on the search page before anything is typed
 popular_searches:
@@ -55,14 +58,22 @@ sample_letter:
 privacy_page:
   - title: The short version
     # CHANGED (GoatCounter): removed "and no analytics"
-    text: This site has no accounts and no advertising trackers, and it does not save what you type. The path finder and the letter builder run entirely in your browser. Closing the tab erases your answers.
+    # CHANGED (feedback): the feedback form is the one exception
+    text: This site has no accounts and no advertising trackers, and it does not save what you type, except feedback you choose to send. The path finder and the letter builder run entirely in your browser. Closing the tab erases your answers.
   # ADDED (GoatCounter): new privacy section
   - title: Visit counts
     text: We count visits with GoatCounter, a privacy-focused service that uses no cookies. It records which page of this site was opened, the site that linked here, the browser type, screen size and approximate country. It never receives your answers, your searches or your letter.
   - title: What our hosting provider sees
     text: Like every website, our hosting provider automatically records basic technical details of each visit, such as your IP address, browser type and the page requested, to keep the service secure. We do not use these records to identify you.
   - title: What you type
-    text: Anything you type stays on your device unless you copy it somewhere yourself, for example into a fax or a plan portal.
+    # CHANGED (feedback): the feedback form is the one exception
+    text: Anything you type stays on your device unless you copy it somewhere yourself, for example into a fax or a plan portal, or you choose to send the feedback form.
+  # NEW (feedback): what the feedback form sends
+  - title: Feedback form
+    text: At the end of the "After you send" page, a short form asks how this site worked for you. Answering is optional. If you press Send, your answers and the time are saved in a Google Sheet that we keep. Google, which runs the sheet, receives the request the way any website would. Nothing from your path, your searches or your letter is sent with your answers. Please leave out names, contact details and health information.
+  # NEW (light mode): the one thing the site stores on your device
+  - title: Light and dark mode
+    text: If you choose Auto, Light or Dark at the bottom of a page, your browser remembers that one word on this device so the site looks the same next time. Nothing else is stored.
   - title: Not legal or medical advice
     text: This site gives general information about insurance appeals. It is not legal or medical advice. Your plan documents and the denial letter you received govern your case.
   - title: Changes to this page
@@ -93,10 +104,11 @@ text:
     letter: Letter builder
     guides: Guides
   footer:
-    disclaimer: Prototype with sample content. Not legal or medical advice.
-    privacy_line: Nothing you type leaves this page.
+    disclaimer: Currently a prototype with sample content. Not legal or medical advice.
+    privacy_line: Nothing you type leaves this page, except feedback you choose to send.   # CHANGED (feedback)
     reviewed: Rules last reviewed {date}
     privacy_link: Privacy
+    feedback_link: Give feedback   # NEW (feedback): opens the feedback form from any page
     flowchart_link: Flowchart
   home:
     tagline: Your medicine was denied. Here is exactly what to send, to whom, and by when.
@@ -290,3 +302,31 @@ text:
     write_next: "Next: write the letter for {step}"
     last: This is the last step listed here. A lawyer or a legal aid office can tell you about further options.
     silent_title: If you hear nothing
+  # NEW (light mode): the switch at the bottom of every page
+  theme:
+    label: Theme
+    auto: Auto
+    light: Light
+    dark: Dark
+  # NEW (evidence page): the evidence page and its box (the page's title and sites are in workflow.yaml)
+  evidence:
+    tips_title: How to pick good evidence
+    box_title: Add your own evidence (optional)
+    box_note: This goes into your letter as its own point. You can change it on the next page.
+    argument: Your point, with the evidence
+    argument_hint: "For example: A 2024 study of 300 people with my condition found this drug worked when the covered drugs did not."
+    citation: Citation
+    citation_hint: Authors, title, journal, year, and the PMID or web address.
+    letter_summary: Your evidence and citation (optional)
+    next: "Next: write your letter"
+  # NEW (feedback): the pop-up form (its title and questions are in workflow.yaml)
+  feedback:
+    opened: A short feedback form opened at the bottom of the screen.
+    send: Send
+    sending: Sending…
+    not_now: Not now
+    close: Close
+    scale: "{n} out of {max}"
+    failed: Couldn't send. Check your connection and try again.
+    not_connected: "Preview only: nothing is sent until feedback_url is set in site.yaml."
+    preview_sent: "Preview only: nothing was sent. Set feedback_url in site.yaml to save answers to your Google Sheet."
