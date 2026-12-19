@@ -1,10 +1,11 @@
 # =====================================================================
-# workflow.yaml: the AppealRx flowchart
+# workflow.yaml: the AppealPath flowchart
 #
 # The site AND its flowchart page (index.html#flowchart) are both drawn
 # from this file. Change a box here and both change.
 #
 # WHAT IS IN HERE
+#   overview      NEW (overview) the short overview above the first question on the home page
 #   start         the first question of the path finder
 #   path_finder   the questions, and the result page they lead to
 #   coverages     one block per kind of coverage, with its appeal steps in order
@@ -46,6 +47,17 @@
 #     says VERIFY are colored on the flowchart page.
 #   - The flowchart page lists any mistake with its line number.
 # =====================================================================
+
+# NEW (overview): the short overview on the home page, right above the
+# first question. Change the words freely; **bold** works. Leave the whole
+# section out to hide it.
+overview:
+  title: What this site does
+  text: If your insurance denied a medicine, AppealPath walks you through appealing it, one step at a time. It's free, and the letter you write stays on your device.
+  points:
+    - "**Find your path:** three questions show which appeal step you're at and your deadline."
+    - "**Write your letter:** a letter builder fills in your details and the argument for your denial reason."
+    - "**Send it:** who gets the letter, how to send it, and what happens after."
 
 start: q_coverage
 
@@ -135,13 +147,13 @@ path_finder:
 
   help_other:
     type: help
-    title: AppealRx doesn't cover this yet
+    title: AppealPath doesn't cover this yet
     text: |
-      AppealRx covers six kinds of coverage so far. VA health care, TRICARE, the Indian Health Service, plans for federal employees, and plans from outside the U.S. have their own appeal rules that are not written up here yet.
+      AppealPath covers six kinds of coverage so far. VA health care, TRICARE, the Indian Health Service, plans for federal employees, and plans from outside the U.S. have their own appeal rules that are not written up here yet.
 
       **Start with your denial letter.** It should explain how to appeal and by when. Call the phone number on it and ask for the appeal steps in writing.
 
-      The guides on urgent requests, documents and sending an appeal apply to most plans. If you would like to help add an unaddressed path, go to https://github.com/ClassyChessy/appealrx and branch / send a message to the site maintainers.
+      The guides on urgent requests, documents and sending an appeal apply to most plans. If you would like to help add an unaddressed path, go to https://github.com/ClassyChessy/AppealRx and branch / send a message to the site maintainers.
     buttons:
       - go: home        # back to the home page and its first question
       - search: ""

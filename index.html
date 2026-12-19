@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  AppealPath/AppealRx
+  AppealPath
   The app code is in this file. It holds no content: the site reads
     workflow.yaml  the flowchart (questions, coverages and steps, reasons, pages, letter)
     site.yaml      the words around it (labels, settings, sample letter, privacy page)
@@ -12,9 +12,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AppealRx</title>
+<title>AppealPath</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Ccircle cx=%279%27 cy=%2731%27 r=%276%27 fill=%27%231f2328%27/%3E%3Ccircle cx=%2731%27 cy=%279%27 r=%276%27 fill=%27%231849c6%27/%3E%3C/svg%3E">
-<!-- ADDED (GoatCounter visit counts): start. Sends only the page address, e.g. /appealrx/#guide-aca.
+<!-- ADDED (GoatCounter visit counts): start. Sends only the page address, e.g. /appealpath/#guide-aca.
      No cookies; never the path finder answers, searches or letter text. -->
 <script>
   window.goatcounter = { no_onload: true };  // count manually so #pages are counted
@@ -380,6 +380,12 @@ details.more fieldset{border:0;padding:0;margin:0}
 .fb-trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .fb-actions{display:flex;justify-content:flex-end;gap:8px;margin:16px 0 0}
 .foot{align-items:center}
+/* NEW (overview): the short overview above the first question on the home page */
+.home-overview{width:min(100%,760px);text-align:left;padding:0 4px}
+.home-overview p{margin:0 0 8px}
+.home-overview .ov-title{font-size:18px;font-weight:700}
+.home-overview ul{margin:0;padding-left:20px}
+.home-overview li{margin:0 0 4px}
 .foot-link{min-height:24px;padding:0;border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer}
 @media (max-width:600px){.fb{left:8px;right:8px;width:auto}}
 
@@ -635,6 +641,14 @@ function buildContent(texts) {
   }).filter((st) => st.page in STAGE_PAGES);
   if (new Set(c.stages.map((st) => st.page)).size !== c.stages.length) warn('stages', 'each page may appear only once');
   if (!c.stages.length) warn('stages', 'no stages found, so the stage bar and the Next buttons are hidden');
+
+  // NEW (overview): the short overview above the first question on the home page, from overview: (leave it out to hide it)
+  c.overview = null;
+  if ('overview' in wf) {
+    const ov = obj(wf.overview);
+    c.overview = { title: str(ov.title), text: str(ov.text), points: arr(ov.points).map(str).filter(Boolean) };
+    if (!c.overview.title && !c.overview.text && !c.overview.points.length) { warn('overview', 'is empty, so nothing shows'); c.overview = null; }
+  }
 
   // NEW (evidence page): the optional page before the letter builder, from evidence: (leave it out to skip the page)
   if ('evidence' in wf) {
@@ -1040,6 +1054,14 @@ function Home({ query, setQuery, onSearch, go, startFinder, onFeedback }) { // C
       <main className="home-main">
         <Logo size="lg" onClick={() => go('home')} />
         <p className="tag">{t('home.tagline')}</p>
+        {/* NEW (overview): what the site is for, right above the first question */}
+        {C.overview && (
+          <section className="home-overview" aria-label={C.overview.title || t('home.overview_aria')}>
+            {C.overview.title && <p className="ov-title">{C.overview.title}</p>}
+            {C.overview.text && <p><Rich text={C.overview.text} /></p>}
+            {C.overview.points.length > 0 && <ul>{C.overview.points.map((x, i) => <li key={i}><Rich text={x} /></li>)}</ul>}
+          </section>
+        )}
         {current ? (
           <section className="home-start" aria-labelledby="home-q">
             {at >= 0 && <p className="home-step">{t('home.start_label', { n: at + 1, total: C.stages.length, label: C.stages[at].label })}</p>}
@@ -2001,6 +2023,11 @@ function toMermaid(M, view) {
   };
   const drawFinder = () => {
     L.push(`  ${START()}(["▶ Home page: first question<br/>(path finder · find_path)"]):::action`); // CHANGED (home start)
+    if (M.overview) { // NEW (overview): the text above the first question
+      const OV = nid('@overview', { kind: 'action', id: 'overview' });
+      L.push(`  ${OV}[${label([`<b>🏠 ${esc(M.overview.title || 'Overview')}</b>`, `(overview · ${M.overview.points.length} points · above the first question)`])}]:::page`);
+      edges.push(`${OV} -.->|"shown above"| ${START()}`);
+    }
     if (M.nodes[M.start]) edges.push(`${START()} --> ${nid('node:' + M.start, { kind: 'node', id: M.start })}`);
     Object.values(M.nodes).forEach((n) => {
       const id = nid('node:' + n.id, { kind: 'node', id: n.id });
@@ -2126,7 +2153,7 @@ function boxRaw(M, box) {
   if (box.kind === 'coverage') { const { steps, ...rest } = obj(obj(wf.coverages)[box.id]); return { ...rest, steps: Object.keys(obj(steps)) }; }
   if (box.kind === 'page') return obj(wf.pages)[box.id];
   if (box.kind === 'pages') return { pages: Object.keys(obj(wf.pages)) };
-  if (box.kind === 'action' && (box.id === 'evidence' || box.id === 'feedback')) return { [box.id]: wf[box.id] }; // NEW (evidence page, feedback)
+  if (box.kind === 'action' && (box.id === 'evidence' || box.id === 'feedback' || box.id === 'overview')) return { [box.id]: wf[box.id] }; // NEW (evidence page, feedback). CHANGED (overview)
   if (box.kind === 'action') return box.id === 'letter' ? { letter: str(wf.letter) } : box.id === 'search' ? { best_bets: arr(wf.best_bets) } : { start: wf.start }; // CHANGED (home start): search
   if (box.kind === 'stage') return arr(wf.stages).find((x) => str(obj(x).page) === box.id) || null; // NEW (send stage)
   return null;
@@ -2142,7 +2169,15 @@ function Fields({ value }) {
   return show(value);
 }
 
-function download(name, text) {
+// CHANGED (downloads): inside Claude's preview, a page can't download files itself, so the file is offered through the
+// viewer, which accepts .txt but not .yaml: it arrives as workflow.yaml.txt (rename it). On your own site nothing changes.
+const viewerDownloads = window.claude && window.claude.use ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+async function download(name, text) {
+  const dl = await Promise.race([viewerDownloads, new Promise((r) => setTimeout(() => r(null), 1500))]);
+  if (dl) {
+    try { await dl.save({ filename: name + '.txt', data: text }); } catch { /* the viewer declined or can't save here */ }
+    return;
+  }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], { type: 'text/yaml' }));
   a.download = name;

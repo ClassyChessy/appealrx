@@ -11,7 +11,7 @@
 # =====================================================================
 
 settings:
-  site_title: AppealRx   # Browser tab title
+  site_title: AppealPath   # Browser tab title
   brand_start: appeal   # Logo word, plain part
   brand_end: path   # Logo word, colored part
   last_reviewed: Dec 1, 2026   # Update whenever the rules in workflow.yaml are re-checked
@@ -82,7 +82,7 @@ privacy_page:
 # Every heading, button label and message, grouped by where it shows.
 text:
   logo:
-    aria: AppealRx home
+    aria: AppealPath home
   search:
     placeholder: Describe your denial, e.g. step therapy Medicare Part D
     aria: Search appeal guides
@@ -94,10 +94,10 @@ text:
     deadline_item: "{step}: {file}"
     playbook_title: "Letter playbook: {label}"
     playbook_snippet: "{show} Model line: “{line}”"
-    crumb_guide: appealrx › guides › {short}
-    crumb_deadline: appealrx › deadlines › {short}
-    crumb_playbook: appealrx › letters › playbooks
-    crumb_topic: appealrx › guides › basics
+    crumb_guide: appealpath › guides › {short}
+    crumb_deadline: appealpath › deadlines › {short}
+    crumb_playbook: appealpath › letters › playbooks
+    crumb_topic: appealpath › guides › basics
   nav:
     search: Search   # NEW (home start): home page link to the search page
     find: Find my path
@@ -115,6 +115,7 @@ text:
     # CHANGED (home start): the first question replaced the Find and Letter buttons
     start_label: "Step {n} of {total}: {label}"
     search_title: Already know what you need? Search the guides
+    overview_aria: About this site   # NEW (overview): read aloud by screen readers when the overview has no title
     popular_aria: Popular searches
   results:
     tab_all: All
